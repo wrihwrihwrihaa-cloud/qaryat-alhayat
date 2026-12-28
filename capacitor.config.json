@@ -1,0 +1,7 @@
+{
+  "appId": "com.qaryatalhayat.game",
+  "appName": "قرية الحياة",
+  "webDir": "www",
+  "backgroundColor": "#2c1712",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#2c1712" }
+}
