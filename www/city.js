@@ -30,7 +30,8 @@ Object.assign(JOBS, {
   prof: J2('أستاذ جامعي', 'أستاذة جامعية', 'univ', 4, 285, [8, 14], 84), clerk2: J2('بائع بالمول', 'بائعة بالمول', 'mall', 7, 140, [13, 21], 8), coder: J2('مبرمج', 'مبرمجة', 'techco', 8, 340, [9, 17], 62)
 });
 const GROW = { teacher: 45, grocer: 70, seller: 60, waiter: 70, baker: 80, tailor: 90, nurse: 0, clerk: 60, cop: 60, fireman: 90, mayor: 0 };
-const jobMax = k => { const j = JOBS[k], q = S.pl[j.at]; if (k === 'ruler' || !isOpen(j.at)) return 0; return Math.round(j.max * (PL[j.at].nw ? q.size || 1 : 1)) + (GROW[k] ? Math.floor(Math.max(0, pop() - 40) / GROW[k]) : 0); };
+const jobN = k => { const j = JOBS[k], q = S.pl[j.at]; if (k === 'ruler' || !isOpen(j.at)) return 0; return Math.round(j.max * (PL[j.at].nw ? q.size || 1 : 1)) + (GROW[k] ? Math.floor(Math.max(0, pop() - 40) / GROW[k]) : 0); };
+const jobMax = k => { const n = jobN(k), c = S.cap && S.cap[k]; return n && c !== undefined ? Math.min(n, c) : n; };
 
 /* ---------- المباني السكنية ---------- */
 const CAP = [1, 1, 4, 8, 12], TIER = ['بيت طين', 'بيت إسمنتي', 'عمارة', 'برج سكني', 'ناطحة سحاب'], OLD = [20, 21]; // الحي القديم يبقى تراث
@@ -70,7 +71,7 @@ const PROJ = {
 const have = k => PL[k] && PL[k].nw ? isOpen(k) : !!S.pr[k];
 function council() { // مجلس البلدية: يجمع مطالب الناس، والحاكم يرجّح حسب طبعه
   const v = {}; living().forEach(p => { if (p.want) v[p.want] = (v[p.want] || 0) + 1; }); S.need = v; if (S.wip.length > (S.tre > 30000 * px() ? 3 : 1)) return;
-  const R = P(S.ruler), W = k => (v[k] || 0) * (R ? { safe: .8 + R.tr.dil * .5, health: .8 + R.tr.kind * .5, edu: .8 + R.tr.amb * .5, fun: .6 + R.tr.soc * .5 }[k] || 1 : 1) + rnd() * 2, y = year(), ks = Object.keys(WANT).sort((a, b) => W(b) - W(a));
+  const R = P(S.ruler), W = k => (v[k] || 0) * (R ? { safe: .8 + R.tr.dil * .5, health: .8 + R.tr.kind * .5, edu: .8 + R.tr.amb * .5, fun: .6 + R.tr.soc * .5 }[k] || 1 : 1) + (S.focus === k && S.ruler === S.me ? 500 : 0) + rnd() * 2, y = year(), ks = Object.keys(WANT).sort((a, b) => W(b) - W(a));
   const buy = (c, o) => { S.tre -= c; S.wip.push({ t0: S.t, t: S.t + rr(3, 6) * DAY * (isOpen('buildco') ? .7 : 1), ...o }); HOOK.built(); };
   if (year() > 1980 && S.tre > 26000 * px() && chance(.55)) { const s = pickBuild(1); if (s >= 0) { const t = Math.min(tierMax(), Math.max(tierOf(s) + 1, tierMax())); buy(money([0, 700, 2200, 4200, 7500][t]), { k: 'home', s, tier: t, n: TIER[t] }); news(`الخزينة بخير، و${R ? R.name : 'المجلس'} اعتمد ${TIER[t]} ضمن خطة التطوير`, [], 'build'); return; } }
   for (const w of ks) {
@@ -92,7 +93,7 @@ function mile(t, x, k) { S.tl.unshift({ y: year(), x: t }); if (S.tl.length > 90
 /* ---------- الحاكم ---------- */
 function pickRuler(old) {
   const like = p => { let s = 0; for (const i in p.rel) s += p.rel[i]; return s; };
-  const c = living().filter(p => age(p) >= 32 && age(p) < 66 && !p.jail && !p.rec && !mine(p)).sort((a, b) => sc(b) - sc(a)); function sc(p) { return p.edu * .35 + p.tr.kind * 28 + p.tr.amb * 26 + Math.min(40, like(p) / 14); }
+  const c = living().filter(p => age(p) >= 32 && age(p) < 66 && !p.jail && !p.rec && !mine(p) && !(p.nr > year())).sort((a, b) => sc(b) - sc(a)); function sc(p) { return p.edu * .35 + p.tr.kind * 28 + p.tr.amb * 26 + Math.min(40, like(p) / 14); }
   const r = c[0]; if (!r) { S.ruler = 0; return; } S.ruler = r.id; r.job = 'ruler'; r.skill = 40; r.goal = { k: 'family', x: 'أخدم بلادي وأترك أثر' }; mem(r, 'اختارني مجلس الأهالي للحكم'); S.tl.unshift({ y: year(), x: `تولّى الحكم ${full(r)}` });
   news(`مجلس الأهالي اختار ${full(r)} ${old ? 'خلفًا لـ' + full(old) : 'لقيادة البلاد'}`, [r.id], 'law', old ? 'حاكم جديد للبلاد' : '', 'ruler');
 }
@@ -128,14 +129,14 @@ function bankWeek() {
 function newYear() {
   const y = year(), n = pop(), tre = S.tre / px(), R = P(S.ruler), old = S.tax;
   S.yr.push([y, n, avgMood()]); if (S.yr.length > 90) S.yr.shift(); S.sec.rec *= .55; S.sec.fires *= .6; living().forEach(p => { if (p.vic && p.vic < today()) p.vic = 0; });
-  if (tre < 9000 && S.tax < 18) S.tax += 2; else if (tre > 42000 && S.tax > 4) S.tax -= 2; if (S.tax !== old) news(`مرسوم: الضريبة على الدخل صارت ${S.tax}% ${S.tax > old ? 'لأن الخزينة تحتاج' : 'لأن الخزينة بخير'}`, R ? [R.id] : [], 'law');
+  if (tre < 9000 && S.tax < 18) S.tax += 2; else if (tre > 30000 && S.tax > 5) S.tax -= 2; if (S.tax !== old) news(`مرسوم: الضريبة على الدخل صارت ${S.tax}% ${S.tax > old ? 'لأن الخزينة تحتاج' : 'لأن الخزينة بخير'}`, R ? [R.id] : [], 'law');
   const l0 = S.law; S.law = clamp(Math.round((R ? 1.4 - R.tr.kind * 1.1 : 1) + S.sec.rec * .16), 0, 2); if (S.law !== l0) news(`القانون صار ${LAW[S.law]} مع السرقات`, R ? [R.id] : [], 'law');
   if (S.tax > 13) living().forEach(p => J(p, -3));
   // التحديث: بيوت الطين تتبدّل مع الزمن
   const mx = tierMax(); HOMES.forEach((_, s) => { const t = tierOf(s); if (OLD.includes(s) || !flats(s).length || S.wip.some(w => w.s === s)) return; if (t < Math.min(mx, 1) ? chance(.13) : t < mx && t < 3 && y > 1984 && chance(.022)) { S.slots[s] = t + 1; HOOK.built(); if (t === 0) flats(s).forEach(h => members(h.id).filter(p => age(p) > 17).forEach(p => mem(p, 'هدمنا بيت الطين وبنينا بيت إسمنتي'))); } });
   for (const k in PL) if (!PL[k].nw && S.pl[k] && !['souq', 'park', 'barn', 'farm', 'palms'].includes(k)) { const s = S.pl[k].sk || 0; if ((s === 0 && y > 1970 && chance(.16)) || (s === 1 && y > 1999 && chance(.14))) { S.pl[k].sk = s + 1; HOOK.built(); } }
   const vac = Object.keys(JOBS).reduce((s, k) => s + Math.max(0, jobMax(k) - workers(k).length), 0); let m = 0; while (m < 3 && pop() < popCap() - 6 && freeFlats() > 0 && (m === 0 ? vac > 2 || n < 45 : vac > 6 + m * 5)) { if (!newcomers()) break; m++; }
-  if (y > 1972 && chance(.09)) { const l = shuffle(living().filter(p => p.job && !PL[JOBS[p.job].at].pub)).slice(0, Math.ceil(n * .07)); l.forEach(p => { mem(p, 'سرّحوني من الشغل بسبب الركود'); p.job = null; J(p, -14); }); if (l.length > 2) news(`ركود اقتصادي: ${l.length} فقدوا وظائفهم هالسنة`, l.slice(0, 3).map(p => p.id), 'ev', 'سنة صعبة على السوق', 'raise'); }
+  lifeYear(); if (false) { const l = shuffle(living().filter(p => p.job && !PL[JOBS[p.job].at].pub)).slice(0, Math.ceil(n * .07)); l.forEach(p => { mem(p, 'سرّحوني من الشغل بسبب الركود'); p.job = null; J(p, -14); }); if (l.length > 2) news(`ركود اقتصادي: ${l.length} فقدوا وظائفهم هالسنة`, l.slice(0, 3).map(p => p.id), 'ev', 'سنة صعبة على السوق', 'raise'); }
   const T = TECH.find(t => t[0] <= y && !S.pr[t[1]] && (!t[4] || have(t[4]))); if (T) { S.pr[T[1]] = y; mile(T[2], T[3], T[1]); }
   if (y % 10 === 0 && y > 1960) mile(`دخلنا ${y}`, `${era()}. صرنا ${n} نسمة، و${Object.values(S.slots).filter(t => t > 1).length} مبنى متعدد الأدوار، و${workersAll()} موظف.`, 'year');
   if (y === 2026) mile('وصلنا 2026!', `من قرية طين إلى ${cityKind()} فيها ${n} نسمة. ${S.tot.b} مولود و${S.tot.w} زواج، و${S.sec.all} سرقة انكشف أغلبها. والحياة مكمّلة.`, 'sky');
@@ -166,7 +167,7 @@ const upgrade0 = upgrade;
 upgrade = function () {
   upgrade0(); bustLiving();
   if (S.y0 === undefined) { S.y0 = 1960 - Math.floor(today() / 7); S.old = 1; }
-  S.pr = S.pr || {}; S.slots = S.slots || {}; S.wip = S.wip || []; S.tl = S.tl || []; S.yr = S.yr || []; S.need = S.need || {}; S.tax = S.tax ?? 8; S.law = S.law ?? 1; S.sec = S.sec || { rec: 0, all: 0, jail: 0, fires: 0 }; S.tot = S.tot || { b: 0, w: 0 };
+  S.pr = S.pr || {}; S.slots = S.slots || {}; S.wip = S.wip || []; S.tl = S.tl || []; S.yr = S.yr || []; S.need = S.need || {}; S.tax = S.tax ?? 8; S.law = S.law ?? 1; S.sec = S.sec || { rec: 0, all: 0, jail: 0, fires: 0 }; S.tot = S.tot || { b: 0, w: 0 }; S.diff = S.diff ?? 1; S.eco = S.eco || 1; S.food = S.food || 1; S.app = S.app ?? 60;
   for (const k in PL) S.pl[k] = S.pl[k] || { till: 600, mul: 1, own: 0, prof: 0 };
   PL.hall.n = S.pr.baladia ? 'البلدية' : 'مركز القرية'; if (!S.ruler && living().length) pickRuler();
 };

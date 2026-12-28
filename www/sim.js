@@ -64,7 +64,7 @@ const full = p => p.name + ' ' + p.fam;
 let LV = null, LVS = null; const bustLiving = () => { LV = null; };
 const living = () => { if (!LV || LVS !== S) { LVS = S; LV = Object.values(S.people).filter(p => !p.dead); } return LV; };
 const jobName = p => { const a = age(p); return p.job ? JOBS[p.job].n[p.f] : a < 6 ? g(p, 'طفل', 'طفلة') : a < 18 ? g(p, 'طالب', 'طالبة') : a >= 62 ? g(p, 'متقاعد', 'متقاعدة') : g(p, 'يدوّر وظيفة', 'تدوّر وظيفة'); };
-const wage = p => p.job ? Math.round(px() * JOBS[p.job].w * (1 + p.skill / 200) * (S.pl[JOBS[p.job].at].mul || 1)) : age(p) >= 62 ? Math.round(60 * px()) : 0;
+const wage = p => p.job ? Math.round(px() * JOBS[p.job].w * (1 + p.skill / 200) * (1 + (p.lj === p.job ? p.lvl || 0 : 0) * .13) * (S.pl[JOBS[p.job].at].mul || 1)) : age(p) >= 62 ? Math.round(60 * px()) : 0;
 const traits = p => Object.keys(TR).filter(k => p.tr[k] > .66 || p.tr[k] < .3).map(k => { const s = TR[k][p.tr[k] > .5 ? 1 : 0]; return p.f ? FEMTR[s] : s; });
 const mood = p => Math.round(clamp((p.en * .2 + p.food * .22 + p.so * .2 + p.fu * .2 + p.hp * .18 - 60) * 1.6 + 36 + p.joy - (age(p) > 17 && p.money < 60 ? 12 : 0)));
 const house = p => S.houses[p.home];
@@ -138,23 +138,24 @@ function findJob(p, quiet) {
 }
 function quit(p, why) { if (!p.job) return; news(`${full(p)} ${g(p, 'ترك', 'تركت')} وظيفة «${jobName(p)}»${why ? '، ' + why : ''}`, [p.id], 'job'); mem(p, `تركت وظيفتي «${jobName(p)}»`); p.job = null; p.skill = 0; }
 function payday() {
-  let sum = 0; S.txw = 0; bankWeek(); if (isOpen('oilco')) { const c = 1500 * px() * S.pl.oilco.size; S.tre += c; }
+  let sum = 0; S.txw = 0; bankWeek(); let inc = px() * pop() * 74 * ECO(), pubW = 0; if (isOpen('oilco')) inc += 1300 * px() * S.pl.oilco.size * Math.pow(ECO(), 2.2);
   for (const p of living()) {
-    if (p.due < 1) continue; const tx = p.due * S.tax / 100, d = Math.round(p.due - tx); S.tre += tx; S.txw = (S.txw || 0) + tx; p.due = 0; p.money += d; sum += d; p.joy = clamp(p.joy + 5, -30, 25);
+    if (p.due < 1) continue; const tx = p.due * S.tax / 100, d = Math.round(p.due - tx); S.tre += tx; S.txw = (S.txw || 0) + tx; if (p.job && PL[JOBS[p.job].at].pub) pubW += p.due; if (mine(p)) { led('الراتب', p.due); led('الضريبة', -tx); } p.due = 0; p.money += d; sum += d; p.joy = clamp(p.joy + 5, -30, 25);
     mem(p, `استلمت راتبي: ${d} ريال بعد الضريبة`);
   }
   for (const k in S.pl) {
     const q = S.pl[k]; if (PL[k].pub) continue;
-    const pr = q.till - 600;
+    let pr = q.till - 600; if (q.own && q.own === S.me) { const rp = q.rep ?? 50, pc = q.price || 0; q.rep = clamp(rp + (pc < 0 ? 5 : pc > 0 ? -6 : .5) + (q.ql || 0) * 1.6 - 1.2 + rr(-2, 2)); pr = (Math.max(150, pr) + 260 * px() * (1 + (q.ql || 0) * .35)) * [.78, 1, 1.32][pc + 1] * (.45 + rp / 90) * Math.pow(ECO(), 1.3) - 210 * px(); if (pr <= 100) { const l = Math.min(liq(P(q.own)), Math.max(0, 100 - pr)); draw(P(q.own), l); P(q.own).money -= l; led('خسارة المشروع', -l); q.prof = Math.round(pr); q.till = 600; continue; } }
     if (pr > 100) {
-      const fee = pr * .25; S.tre += fee; let left = pr - fee;
-      if (q.own && P(q.own) && !P(q.own).dead) { const o = left * .5; P(q.own).money += o; left -= o; mem(P(q.own), `أرباح ${PL[k].n} هالأسبوع: ${Math.round(o)} ريال`); }
+      const fee = pr * .25; inc += fee; let left = pr - fee;
+      if (q.own && P(q.own) && !P(q.own).dead) { const o = left * .5; P(q.own).money += o; left -= o; if (q.own === S.me) led('أرباح المشروع', o); mem(P(q.own), `أرباح ${PL[k].n} هالأسبوع: ${Math.round(o)} ريال`); }
       q.mul = clamp(q.mul + .04, .8, 1.5); q.prof = Math.round(pr); q.till = 600 + left * .4;
     } else if (q.till < 0) { q.mul = clamp(q.mul - .06, .8, 1.5); q.prof = Math.round(pr); q.till += 400; S.tre -= 400; }
   }
   for (const p of living()) { const T0 = 4500 * px(); if (liq(p) > T0) { const c = (liq(p) - T0) * .2; draw(p, c); p.money -= c; S.tre += c; S.txw += c; } } // ضريبة الثروة
+  for (const p of living()) weekStocks(p); inc += 0; S.rev = S.rev ? S.rev * .72 + (inc + S.txw) * .28 : inc + S.txw; { const R = P(S.ruler), fr = R ? R.tr.frug : .5, sp = Math.max(0, S.rev - pubW) * (.8 + (1 - fr) * .16); S.tre += inc - sp; S.spw = sp + pubW; S.inw = inc + S.txw; } closeWeek();
   if (S.tre > 90000 * px()) { S.tre = 60000 * px(); living().forEach(p => { p.joy = clamp(p.joy + 8, -30, 25); }); news('الخزينة صرفت مبلغ كبير على الصيانة والخدمات', [], 'money'); }
-  if (S.tre < 4000 * px()) { const c = Math.ceil((14000 * px() - S.tre) / 1000) * 1000; S.tre += c; news(`وصل دعم لخزينة البلاد: ${c.toLocaleString('en')} ريال`, [], 'money'); }
+  if (S.tre < -22000 * px()) { const c = Math.round(30000 * px()); S.tre += c; S.app = clamp((S.app ?? 60) - 9); living().forEach(p => J(p, -4)); news(`البلاد أخذت قرض خارجي ${c.toLocaleString('en')} ريال، والناس متضايقة`, [], 'money', 'الخزينة مفلسة!', 'bust'); }
   news(`يوم الرواتب! نزل للأهالي ${sum.toLocaleString('en')} ريال`, [], 'money');
 }
 
@@ -267,7 +268,7 @@ function decide(p) {
 function arrive(p) {
   const A = p.act; if (!A) return; A.end = S.t + Math.max(8, A.dur); const H0 = house(p);
   if (A.k === 'shop') {
-    const want = Math.min(members(p.home).length * 14 - H0.pan, (p.money - 5) / (6 * px()) | 0); if (want > 0) { const c = want * 6 * px(); p.money -= c; H0.pan += want; S.pl.shop.till += c * .45; S.pl.bakery.till += c * .25; S.pl.farm.till += c * .3; }
+    const want = Math.min(members(p.home).length * 14 - H0.pan, (p.money - 5) / (6 * px() * foodP()) | 0); if (want > 0) { const c = want * 6 * px() * foodP(); if (mine(p)) led('مقاضي', -c); p.money -= c; H0.pan += want; S.pl.shop.till += c * .45; S.pl.bakery.till += c * .25; S.pl.farm.till += c * .3; }
   } else if (A.k === 'cafe' && p.money >= 12 * px()) { p.money -= 12 * px(); S.pl.cafe.till += 12 * px(); p.food = clamp(p.food + 12); }
   else if (A.k === 'souq' && age(p) > 17 && p.money > 120 && chance(.5 - p.tr.frug * .35)) { const c = rr(15, 45) | 0; p.money -= c; S.pl.souq.till += c * .7; S.pl.tailor.till += c * .3; p.fu = clamp(p.fu + 10); }
   else if (A.k === 'mall' && age(p) > 17 && p.money > 150 * px()) { const c = rr(15, 60) * px(); p.money -= c; S.pl.mall.till += c; p.fu = clamp(p.fu + 10); }
@@ -277,7 +278,7 @@ function arrive(p) {
 function finish(p) {
   const A = p.act; p.act = null; if (!A) return;
   if (A.k === 'eat') { const n = age(p) < 10 ? .6 : 1; const H0 = house(p); H0.pan = Math.max(0, H0.pan - n); p.food = clamp(p.food + 62); }
-  else if (A.k === 'seek' && !p.job) { if (chance(.5) || !findJob(p)) mem(p, 'قدّمت على وظائف وما ردّوا علي'); }
+  else if (A.k === 'seek' && !p.job) { if (chance(1 - clamp(.33 * ECO() + p.tr.dil * .15, .1, .6)) || !findJob(p)) mem(p, 'قدّمت على وظائف وما ردّوا علي'); }
   else if (A.k === 'clinic') { if (workers('doctor').length + workers('nurse').length + workers('surgeon').length) { p.sick = 0; p.hp = clamp(p.hp + 25); mem(p, 'الدكتور طمّني، الحمد لله'); } p.money = Math.max(0, p.money - 25); S.tre += 25; }
 }
 function live(p, dt) {
@@ -356,11 +357,11 @@ function die(p) {
 /* ---------- كل يوم ---------- */
 function daily() {
   const all = living().slice(), n = all.length, d = today();
-  if (dow() === 6) payday(); cityDay(); meDay(); extraDay();
+  if (dow() === 6) payday(); cityDay(); meDay(); extraDay(); lifeDay();
   S.sky = chance(.16) ? 'مطر' : chance(.14) ? 'غبار' : 'صحو'; if (S.sky === 'مطر') { news('مطر على القرية اليوم، والوادي يسيل', [], 'sky'); S.pl.farm.till += 150; }
   for (const id in S.houses) {
     const h = S.houses[id], m = members(+id).filter(p => age(p) >= 18).sort((a, b) => b.money - a.money); if (!m.length) continue;
-    const bill = (8 + h.lvl * 4) * px(), pay = Math.min(bill, m[0].money); m[0].money -= pay; S.tre += pay;
+    const bill = (8 + h.lvl * 4) * px(), pay = Math.min(bill, m[0].money); m[0].money -= pay; S.tre += pay; if (mine(m[0])) led('الفواتير', -pay);
     const rich = liq(m[0]) + (m[1] ? liq(m[1]) : 0), cost = money(h.lvl === 1 ? 2000 : 4200);
     if (h.lvl < 3 && !m.some(mine) && rich > cost * (1.15 + m[0].tr.frug * .5)) { draw(m[0], cost); const a = Math.min(m[0].money, cost); if (m[1]) draw(m[1], cost - a); m[0].money -= a; if (m[1]) m[1].money -= cost - a; h.lvl++; S.tre += cost * .3; S.pl.workshop.till += cost * .3; m.forEach(p => { p.joy = clamp(p.joy + 12, -30, 25); mem(p, 'كبّرنا بيتنا!'); }); news(`${full(m[0])} ${g(m[0], 'كبّر بيته', 'كبّرت بيتها')} بـ${cost} ريال`, [m[0].id], 'money'); HOOK.built(); }
   }

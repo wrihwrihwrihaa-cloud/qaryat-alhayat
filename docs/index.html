@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قرية الحياة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>#mind{display:none!important}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<meta name="description" content="عِش سنة 1960 في قرية طين، واكبر معها لين تصير مدينة ناطحات سحاب.">
+<meta property="og:title" content="قرية الحياة"><meta property="og:description" content="عِش سنة 1960 في قرية طين، واكبر معها لين تصير مدينة ناطحات سحاب."><meta property="og:type" content="website"><meta property="og:image" content="https://wrihwrihwrihaa-cloud.github.io/qaryat-alhayat/cover.png">
+<meta name="theme-color" content="#2c1712"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="قرية الحياة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:dark;--bg:#2c1712;--up:#3d221a;--ln:#5e382a;--ink:#fff1dc;--dim:#d9b99a;--tq:#45cdbd;--ye:#ffc648;--rd:#ff8466;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#2c1712;color:var(--ink);font:16px/1.5 Tajawal,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:var(--up);border-radius:12px;min-height:44px;padding:6px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-offset:1px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#top{position:fixed;top:calc(8px + var(--st));inset-inline:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+#clock{background:var(--bg);border-radius:14px;padding:5px 14px 6px;line-height:1.2}
+#clock b{font:400 23px/1.1 Lalezar,Tajawal,sans-serif;display:block}#clock span{font-size:13px;color:var(--dim)}
+#mind,#clock{white-space:nowrap}#mind{margin-inline-start:auto;background:var(--bg);display:flex;gap:8px;align-items:center;font-weight:700}
+#mind i{width:12px;height:12px;border-radius:50%;background:#8a6a58}#mind.on{background:var(--tq);color:#0d2f2c}#mind.on i{background:#0d2f2c}
+#toast{position:fixed;top:calc(134px + var(--st));left:50%;translate:-50% 0;z-index:3;max-width:min(76vw,460px);width:max-content;background:#fff4df;color:#2c1712;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#toast.s{opacity:1}
+#dock{position:fixed;bottom:0;inset-inline:0;background:var(--bg);padding:8px 10px calc(8px + var(--sb));display:grid;gap:8px}
+#dock>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#speed button{padding:2px;font-weight:700;color:var(--dim);background:transparent;min-height:44px}#speed button.on{background:var(--ye);color:#2c1712}
+#nav button{font-weight:700;padding:4px}#nav button.on{background:var(--ink);color:#2c1712}
+</style>
+<canvas id="map" aria-label="خريطة القرية"></canvas>
+<div id="top"><div id="clock"><b id="ck">…</b><span id="cs"></span></div><button id="mind"><i></i><span id="mt">العقل الحقيقي</span></button></div>
+<style>
+#side{position:fixed;top:calc(74px + var(--st));left:10px;display:grid;gap:8px}#side button{width:46px;min-height:46px;padding:0;background:var(--bg);display:grid;place-items:center}#side svg{width:23px;height:23px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#goal{position:fixed;top:calc(74px + var(--st));right:10px;max-width:min(64vw,300px);background:var(--ye);color:#2c1712;text-align:start;padding:6px 14px;line-height:1.25;font-weight:800;font-size:15px}#goal small{display:block;font-weight:500;font-size:13px}
+@media(min-width:860px){#goal{right:10px}}
+#mc{display:block;width:100%;border-radius:14px;touch-action:manipulation;cursor:pointer}.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--dim);margin:8px 0}.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px}
+.done{color:var(--tq);font-weight:700}
+</style>
+<div id="side"><button id="bm" aria-label="الخريطة"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button><button id="bs" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="bw" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button><button id="bh" aria-label="كيف تلعب"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 115 2.2c-1 .8-2 1.3-2 2.8M12 18v.01"/></svg></button></div>
+<button id="goal" hidden></button>
+<div id="toast" role="status"></div>
+<style>
+#card{position:fixed;top:calc(76px + var(--st));left:50%;translate:-50% 0;width:min(94vw,390px);max-height:calc(100% - 200px);overflow:auto;background:#fff4df;color:#2c1712;border-radius:18px;box-shadow:0 10px 34px rgba(30,10,5,.5);z-index:5;animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-22px) scale(.96)}}
+#card canvas{display:block;width:100%;aspect-ratio:340/128}#card .b{padding:8px 16px 14px}#card h2{margin:0;font:400 26px/1.2 Lalezar,Tajawal,sans-serif;color:#a3301c}#card p{margin:4px 0 0;font-size:16.5px;line-height:1.45}
+#card .o{display:grid;gap:6px;margin-top:12px}#card .o button{background:#2c1712;color:#fff1dc;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;text-align:start}#card .o button:first-child{background:#0f7f77}#card .o button:disabled{opacity:.45}#card .o small{font-size:14px;font-weight:500;white-space:nowrap}
+#card .z{position:absolute;top:8px;inset-inline-end:8px;width:44px;padding:0;background:rgba(44,23,18,.72);color:#fff;font-size:21px}#card .lnk{color:#0b655e;font-weight:700}#card .nb{color:#7a4a35;font-size:14px;margin-top:8px}
+#dim{position:fixed;inset:0;background:rgba(25,8,10,.45);z-index:4}#un{background:var(--rd);color:#2c1712;border-radius:20px;padding:0 7px;font-size:13px}
+</style>
+<div id="dim" hidden></div><div id="card" role="dialog" aria-label="حدث بالقرية" hidden></div>
+<style>
+#sheet.big{max-height:calc(100% - 200px - var(--sb))}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:100%;flex:none}.chips button{flex:none!important}#tabs.col{flex-direction:column;overflow:visible}
+.p{display:grid;grid-template-columns:54px minmax(0,1fr);gap:2px 11px;width:100%;text-align:start;padding:10px 12px;margin-bottom:8px;border-radius:14px;line-height:1.35}
+.p img{width:54px;height:54px;border-radius:12px;background:#e2b572}.p .a b{font-size:17px}.p .a small{display:block;color:var(--dim);font-size:14px}
+.p .q{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.p .q>span{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--dim)}.p .q b{display:block;font-size:15.5px;color:var(--ink)}
+.p b.g{color:var(--tq)!important}.p b.l{color:#ff9dbb!important}.p b.b{color:var(--rd)!important}.p b.y{color:var(--ye)!important}
+#sheet{position:fixed;inset-inline:0;bottom:calc(116px + var(--sb));max-height:47%;background:var(--bg);border-radius:20px 20px 0 0;display:flex;flex-direction:column;border-bottom:1px solid var(--ln)}
+#head{display:flex;gap:12px;align-items:center;padding:12px 14px 8px}#head h2{margin:0;font:400 25px/1.1 Lalezar,Tajawal,sans-serif}#head p{margin:2px 0 0;color:var(--dim);font-size:14.5px;line-height:1.3}
+#head canvas{width:56px;height:56px;border-radius:14px;background:#e2b572;flex:none}#head .t{flex:1}#x{flex:none;width:44px;padding:0;font-size:22px}
+#tabs,#head{flex:none}#tabs{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:1 0 auto;font-size:15px;padding:4px 12px;font-weight:700}#tabs button.on{background:var(--tq);color:#0d2f2c}
+#body{overflow-y:auto;padding:4px 14px 16px;overscroll-behavior:contain}
+#body h3{font-size:15px;margin:16px 0 6px;color:var(--ye)}#body h3:first-child{margin-top:4px}
+.th{background:#fff4df;color:#2c1712;border-radius:14px;padding:10px 14px;font-weight:500;font-size:17px}.th small{display:block;color:#7a4a35;font-size:14px}
+.m{display:grid;grid-template-columns:7.4em 1fr 2em;gap:8px;align-items:center;font-size:15px;padding:3px 0}.m u{height:9px;border-radius:5px;background:var(--ln);overflow:hidden;text-decoration:none}.m u i{display:block;height:100%;background:var(--tq);border-radius:5px}.m u i.lo{background:var(--rd)}.m u i.y{background:var(--ye)}.m b{font-size:14px;text-align:end}
+.k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.k div{background:var(--up);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--dim)}.k b{display:block;font-size:19px;color:var(--ink);line-height:1.25}
+.r{display:flex;width:100%;text-align:start;gap:10px;align-items:center;margin-bottom:6px;line-height:1.3}.r span{flex:1}.r small{display:block;color:var(--dim);font-size:14px}.r em{font-style:normal;font-weight:700;color:var(--ye);white-space:nowrap}
+.w{display:flex;flex-wrap:wrap;gap:6px}.w span{background:var(--up);border-radius:20px;padding:3px 12px;font-size:15px}
+ul.l{list-style:none;margin:0;padding:0}ul.l li{padding:8px 0;border-bottom:1px solid var(--ln);line-height:1.4}ul.l small{color:var(--dim);display:block;font-size:13.5px}ul.l li[data-p]{cursor:pointer}
+.f{display:flex;gap:6px;margin-top:8px}.f input{flex:1;background:var(--up);border:1px solid var(--ln);border-radius:12px;padding:0 12px;min-height:46px;font-size:16px}.f button,.go{background:var(--tq);color:#0d2f2c;font-weight:800}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g button{font-weight:700;font-size:15px}
+.c{max-width:86%;padding:8px 13px;border-radius:14px;margin:6px 0;width:max-content;overflow-wrap:anywhere;white-space:pre-wrap}.c.u{background:var(--up)}.c.a{background:#fff4df;color:#2c1712;margin-inline-start:auto}
+.n{color:var(--dim);font-size:14.5px;margin:8px 0}
+@media(min-width:860px){#sheet{inset-inline:auto 12px;top:12px;bottom:calc(76px + var(--sb));max-height:none;width:390px;border-radius:20px;border:0}#top{inset-inline-end:414px}#dock{grid-template-columns:1fr 1fr}}
+</style>
+<section id="sheet" hidden><div id="head"></div><div id="tabs"></div><div id="body"></div></section>
+<style>
+#hud{position:fixed;inset-inline:0;bottom:calc(116px + var(--sb));background:var(--bg);border-radius:18px 18px 0 0;padding:8px 10px 6px;display:grid;gap:7px;border-bottom:1px solid var(--ln)}
+#hud .u{display:grid;grid-template-columns:46px auto minmax(0,1fr);gap:10px;align-items:center}#hud .u>button{padding:0;min-height:46px;width:46px;border-radius:12px;overflow:hidden;background:#e2b572}#hud .u img{width:46px;height:46px;display:block}
+#hud .n0{line-height:1.25;font-size:14px;color:var(--dim)}#hud .n0 b{display:block;color:var(--ye);font-size:17px;white-space:nowrap}
+#hud .bs{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px;color:var(--dim)}#hud .bs span{display:grid;grid-template-columns:3em 1fr;gap:5px;align-items:center;line-height:1}#hud .bs u{height:7px;border-radius:4px;background:var(--ln);overflow:hidden;text-decoration:none}#hud .bs i{display:block;height:100%;background:var(--tq)}#hud .bs i.lo{background:var(--rd)}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#chips button{flex:none;font-weight:700;font-size:15px;padding:4px 14px;white-space:nowrap}#chips .hot{background:var(--tq);color:#0d2f2c}#chips .lv{background:#ff9dbb;color:#3a0f1e}#chips .hd{flex:none;align-self:center;font-size:14px;color:var(--ye);font-weight:700;padding-inline:4px}#chips button:disabled{opacity:.45}
+#joy{position:fixed;left:16px;bottom:calc(250px + var(--sb));width:112px;height:112px;border-radius:50%;background:rgba(44,23,18,.42);border:2px solid rgba(255,241,220,.5);touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff1dc;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#job{position:fixed;left:50%;translate:-50% 0;bottom:calc(262px + var(--sb));width:min(92vw,360px);background:#fff4df;color:#2c1712;border-radius:18px;padding:12px 16px 14px;text-align:center}#job b{font:400 22px/1.2 Lalezar,Tajawal,sans-serif}#job p{margin:2px 0 8px;font-size:15px}#job .tr{position:relative;height:26px;border-radius:13px;background:#e4cfa8;overflow:hidden;direction:ltr}#job .tr i{position:absolute;top:0;bottom:0;background:#2fa08f}#job .tr u{position:absolute;top:0;bottom:0;width:5px;background:#a3301c}#job button{margin-top:10px;width:100%;background:#a3301c;color:#fff;font-weight:800}#job .pg{height:5px;background:#e4cfa8;border-radius:3px;margin-top:8px}#job .pg i{display:block;height:100%;background:#a3301c;border-radius:3px}#job .st{background:transparent;color:#7a4a35;margin-top:2px}
+#born{position:fixed;inset:0;z-index:8;background:rgba(25,8,10,.72);display:grid;place-items:center;padding:16px;overflow:auto}#born form{background:#fff4df;color:#2c1712;border-radius:20px;width:min(100%,420px);overflow:hidden}#born canvas{display:block;width:100%;aspect-ratio:340/128}#born .b{padding:10px 18px 18px;display:grid;gap:10px}#born h2{margin:0;font:400 29px/1.15 Lalezar,Tajawal,sans-serif;color:#a3301c}#born p{margin:0;font-size:16px}#born input[type=text]{background:#fff;border:2px solid #dcc294;border-radius:12px;min-height:48px;padding:0 14px;width:100%;color:#2c1712}
+#born .sg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#born button{background:#ead5ad;color:#2c1712;font-weight:700}#born button.on{background:#0f7f77;color:#fff}#born button small{display:block;font-weight:500;font-size:13px;line-height:1.25}#born .go{background:#a3301c;color:#fff;font-size:18px;min-height:52px}#born .tx{background:transparent;text-decoration:underline;font-weight:500}
+@media(min-width:860px){#hud{inset-inline:12px auto;bottom:calc(76px + var(--sb));width:440px;border-radius:18px;border:0}#joy{left:26px;bottom:calc(96px + var(--sb))}#job{bottom:calc(210px + var(--sb))}}
+</style>
+<div id="joy" hidden aria-label="عصا المشي"><i></i></div><div id="hud" hidden><div class="u"></div><div id="chips"></div></div>
+<div id="job" hidden></div><div id="born" hidden></div>
+<div id="dock">
+<div id="speed" role="group" aria-label="السرعة"><button data-s="0">وقّف</button><button data-s="4">×1</button><button data-s="20">×5</button><button data-s="80">×20</button><button data-s="480">×120</button></div>
+<div id="nav"><button data-n="people">سجل الأهالي</button><button data-n="news">الأخبار <b id="un" hidden></b></button><button data-n="town" id="tn">البلاد</button></div>
+</div>
+<script src="web.js"></script>
+<script src="sim.js"></script>
+<script src="events.js"></script>
+<script src="city.js"></script>
+<script src="me.js"></script>
+<script src="extra.js"></script>
+<script src="sound.js"></script>
+<script src="life.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
