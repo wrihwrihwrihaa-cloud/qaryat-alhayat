@@ -1,4 +1,4 @@
-const C = 'qaryat-1', F = ['./', 'index.html', 'web.js', 'sim.js', 'events.js', 'city.js', 'me.js', 'extra.js', 'sound.js', 'life.js', 'art.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const C = 'qaryat-2', F = ['./', 'index.html', 'web.js', 'sim.js', 'events.js', 'city.js', 'me.js', 'extra.js', 'sound.js', 'life.js', 'art.js', 'saga.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 // النت أول عشان التحديثات توصل، والنسخة المحفوظة إذا ما فيه نت

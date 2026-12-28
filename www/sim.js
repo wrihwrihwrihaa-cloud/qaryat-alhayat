@@ -7,7 +7,7 @@ const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 
 const HOOK = { say() {}, news() {}, built() {}, card() {}, ask() { autoPick(); }, gap: () => 1, reach() {}, meDone() {}, meMsg() {}, prop: () => false, busy: () => false };
 
 /* ---------- الخريطة ---------- */
-const W = 2600, H = 1500, ROADY = [300, 580, 860, 1140], ROADX = [430, 905, 1375, 1712, 2155];
+const W = 3240, H = 1500, ROADY = [300, 580, 860, 1140], ROADX = [430, 905, 1375, 1712, 2155, 2700];
 const SX = [95, 215, 335, 530, 660, 790, 1010, 1140, 1265, 1485, 1610];
 const ry = (r, x) => ROADY[r] + 9 * Math.sin(x / 150 + r * 2), rx = (c, y) => ROADX[c] + 8 * Math.sin(y / 130 + c);
 const baseY = (r, x) => ry(r, x) - 46;

@@ -37,13 +37,13 @@ function extraDay() {
   if (dow() === 3) { S.fest = today(); S.eid = today(); let n = 0; living().forEach(p => { J(p, 8); if (age(p) < 15) { p.money += 15 * px(); n++; mem(p, 'أخذت العيدية!'); } }); news(`عيدكم مبارك! ${n} ${n < 11 ? 'أطفال' : 'طفل'} أخذوا العيدية، والليلة ألعاب نارية بالسوق`, [], 'love', 'العيد وصل', 'eid'); }
 }
 const eidNight = () => (S.eid === today() || S.fest === today() || S.wed.some(w => w.d === today())) && hour() > 19 && hour() < 22.5;
-const PETS = { cat: ['قطة', 80], dog: ['سلوقي', 160], bird: ['صقر', 420] };
+const PETS = { cat: ['قطة', 80], dog: ['سلوقي', 160], bird: ['صقر', 420], wolf: ['ذيب', 0] };
 
 /* ---------- رسم الإضافات ---------- */
 function petDraw(c, k, x, y, t, dir = 1, walk = 0, col = '#d9924a') {
   c.save(); c.translate(x, y); if (k !== 'bird') { c.fillStyle = 'rgba(50,25,10,.26)'; c.beginPath(); c.ellipse(0, 0, 11, 3, 0, 0, 7); c.fill(); } c.scale(dir, 1); const l = walk ? Math.sin(t * 16) * 3 : 0;
   if (k === 'bird') { const w = Math.sin(t * 9) * 8; c.fillStyle = '#6b4426'; c.beginPath(); c.moveTo(-3, 0); c.quadraticCurveTo(-13, -8 - w, -22, -2 - w); c.quadraticCurveTo(-10, 2, 0, 4); c.quadraticCurveTo(10, 2, 22, -2 - w); c.quadraticCurveTo(13, -8 - w, 3, 0); c.fill(); c.fillStyle = '#e9d6b4'; c.beginPath(); c.ellipse(2, 2, 9, 4.4, 0, 0, 7); c.fill(); c.fillStyle = '#4a2a16'; c.beginPath(); c.arc(10, 0, 4, 0, 7); c.fill(); c.fillStyle = '#ffc648'; c.beginPath(); c.moveTo(13, -1); c.lineTo(18, 1); c.lineTo(13, 2.4); c.fill(); c.restore(); return; }
-  const D = k === 'dog', H0 = D ? 13 : 7, b = D ? '#e6cda0' : col; c.strokeStyle = b; c.lineWidth = D ? 2.6 : 3; c.lineCap = 'round'; [[-7, l], [-4, -l], [5, -l], [8, l]].forEach(([d, m]) => { c.beginPath(); c.moveTo(d, -H0); c.lineTo(d + m, -1); c.stroke(); });
+  const D = k === 'dog' || k === 'wolf', H0 = D ? 13 : 7, b = k === 'wolf' ? '#7d7f86' : D ? '#e6cda0' : col; c.strokeStyle = b; c.lineWidth = D ? 2.6 : 3; c.lineCap = 'round'; [[-7, l], [-4, -l], [5, -l], [8, l]].forEach(([d, m]) => { c.beginPath(); c.moveTo(d, -H0); c.lineTo(d + m, -1); c.stroke(); });
   c.fillStyle = b; c.beginPath(); c.ellipse(0, -H0 - 2, D ? 12 : 10, D ? 4.6 : 5, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-10, -H0 - 3); c.quadraticCurveTo(-18, -H0 - (D ? 4 : 16) + Math.sin(t * 5) * 3, -16, -H0 - 12); c.stroke();
   if (D) { c.beginPath(); c.moveTo(9, -H0 - 3); c.lineTo(14, -H0 - 11); c.stroke(); c.beginPath(); c.ellipse(17, -H0 - 12, 6.5, 2.8, .12, 0, 7); c.fill(); c.fillStyle = '#b98b52'; c.beginPath(); c.ellipse(13, -H0 - 9, 2.2, 5, .2, 0, 7); c.fill(); } else { c.beginPath(); c.arc(10, -H0 - 6, 5.4, 0, 7); c.fill(); [6.4, 13].forEach(d => { c.beginPath(); c.moveTo(d - 2, -H0 - 9); c.lineTo(d, -H0 - 15); c.lineTo(d + 2.4, -H0 - 9); c.fill(); }); c.fillStyle = 'rgba(120,60,20,.4)'; [-5, 0, 5].forEach(d => c.fillRect(d, -H0 - 6, 1.8, 5)); }
   c.fillStyle = '#20100a'; c.beginPath(); c.arc(D ? 17 : 12, -H0 - (D ? 13 : 7), 1, 0, 7); c.fill(); c.restore();
