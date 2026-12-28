@@ -209,7 +209,7 @@ function man(c, p, x, y, t, s = 1, walk = 0) { if (!walk && t) s *= 1 + Math.sin
   return 38 * z;
 }
 function bubble(c, x, y, t, z) {
-  c.save(); c.translate(x, y); c.scale(1 / z, 1 / z); c.font = '500 14px Tajawal, sans-serif'; c.direction = 'rtl'; const w = Math.min(230, c.measureText(t).width + 18);
+  c.save(); c.translate(x, y); c.scale(1 / z, 1 / z); c.font = '500 14px Tajawal, sans-serif'; c.direction = window.LANG_EN ? 'ltr' : 'rtl'; const w = Math.min(230, c.measureText(t).width + 18);
   c.fillStyle = '#fffaf0'; c.beginPath(); c.roundRect(-w / 2, -32, w, 25, 9); c.moveTo(-5, -8); c.lineTo(0, 0); c.lineTo(6, -8); c.fill(); c.fillStyle = '#2c1712'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 0, -18.5, w - 12); c.restore();
 }
 function sheep(c, x, y, i, t) { const m = Math.sin(t * .4 + i * 2) * 14; x += m; c.fillStyle = 'rgba(60,30,10,.25)'; c.beginPath(); c.ellipse(x + 2, y, 11, 3, 0, 0, 7); c.fill(); c.fillStyle = '#3a2014'; [-5, 4].forEach(d => c.fillRect(x + d, y - 5, 2.4, 5)); c.fillStyle = i % 3 ? '#fbf1df' : '#7a4a2b'; c.beginPath(); c.ellipse(x, y - 9, 10, 6.5, 0, 0, 7); c.fill(); c.fillStyle = '#3a2014'; c.beginPath(); c.ellipse(x + (Math.cos(t * .4 + i * 2) > 0 ? 10 : -10), y - 11, 4, 3.4, 0, 0, 7); c.fill(); }

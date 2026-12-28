@@ -60,7 +60,9 @@ function choose(i) {
   r = WD(c[2](d)); news(`القرار «${c[0]}»: ${r}`, d.ids, 'ev'); return r;
 }
 const costOf = c => c[1] ? money(c[1]) : 0;
-const autoPick = () => { const c = EV[S.ev.k].c, R = P(S.ruler), o = c.map((x, i) => i).filter(i => !c[i][1] || costOf(c[i]) <= S.tre); return choose(chance(R ? .35 + R.tr.kind * .6 : .6) ? o[0] : pick(o)); };
+// لو الخزينة ما تكفي لأي خيار، يبقى الأرخص متاح عشان ما يعلق الحدث
+const canPick = (c, i) => costOf(c[i]) <= Math.max(S.tre, Math.min(...c.map(costOf)));
+const autoPick = () => { const c = EV[S.ev.k].c, R = P(S.ruler), o = c.map((x, i) => i).filter(i => canPick(c, i)); return choose(chance(R ? .35 + R.tr.kind * .6 : .6) ? o[0] : pick(o)); };
 function evTick() {
   if (S.fx.length) S.fx = S.fx.filter(f => f.t > S.t && (!f.h || S.houses[f.h]));
   if (S.ev) return; if (HOOK.busy()) { S.evT = Math.max(S.evT, S.t + 15); return; } const h = hour(); if (S.t >= S.evT && h > 8.5 && h < 21) { S.evT = S.t + rr(.8, 1.7) * DAY * HOOK.gap(); fireEvent(); }

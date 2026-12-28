@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ye);outline-off
 <div id="top"><div id="clock"><b id="ck">…</b><span id="cs"></span></div><button id="mind"><i></i><span id="mt">العقل الحقيقي</span></button></div>
 <style>
 #side{position:fixed;top:calc(74px + var(--st));left:10px;display:grid;gap:8px}#side button{width:46px;min-height:46px;padding:0;background:var(--bg);display:grid;place-items:center}#side svg{width:23px;height:23px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#goal{position:fixed;top:calc(74px + var(--st));right:10px;max-width:min(64vw,300px);background:var(--ye);color:#2c1712;text-align:start;padding:6px 14px;line-height:1.25;font-weight:800;font-size:15px}#goal small{display:block;font-weight:500;font-size:13px}
+#goal{position:fixed;top:calc(74px + var(--st));right:10px;max-width:min(64vw,300px);background:var(--ye);color:#2c1712;text-align:start;padding:6px 14px;line-height:1.25;font-weight:800;font-size:15px}#goal i{font-style:normal;background:#2c1712;color:var(--ye);border-radius:8px;padding:0 6px;margin-inline-end:6px;font-size:13px}#goal small{display:block;font-weight:500;font-size:13px}
 @media(min-width:860px){#goal{right:10px}}
 #mc{display:block;width:100%;border-radius:14px;touch-action:manipulation;cursor:pointer}.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--dim);margin:8px 0}.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px}
 .done{color:var(--tq);font-weight:700}
@@ -92,7 +92,8 @@ ul.l{list-style:none;margin:0;padding:0}ul.l li{padding:8px 0;border-bottom:1px 
 #job{position:fixed;left:50%;translate:-50% 0;bottom:calc(262px + var(--sb));width:min(92vw,360px);background:#fff4df;color:#2c1712;border-radius:18px;padding:12px 16px 14px;text-align:center}#job b{font:400 22px/1.2 Lalezar,Tajawal,sans-serif}#job p{margin:2px 0 8px;font-size:15px}#job .tr{position:relative;height:26px;border-radius:13px;background:#e4cfa8;overflow:hidden;direction:ltr}#job .tr i{position:absolute;top:0;bottom:0;background:#2fa08f}#job .tr u{position:absolute;top:0;bottom:0;width:5px;background:#a3301c}#job button{margin-top:10px;width:100%;background:#a3301c;color:#fff;font-weight:800}#job .pg{height:5px;background:#e4cfa8;border-radius:3px;margin-top:8px}#job .pg i{display:block;height:100%;background:#a3301c;border-radius:3px}#job .st{background:transparent;color:#7a4a35;margin-top:2px}
 #born{position:fixed;inset:0;z-index:8;background:rgba(25,8,10,.72);display:grid;place-items:center;padding:16px;overflow:auto}#born form{background:#fff4df;color:#2c1712;border-radius:20px;width:min(100%,420px);overflow:hidden}#born canvas{display:block;width:100%;aspect-ratio:340/128}#born .b{padding:10px 18px 18px;display:grid;gap:10px}#born h2{margin:0;font:400 29px/1.15 Lalezar,Tajawal,sans-serif;color:#a3301c}#born p{margin:0;font-size:16px}#born input[type=text]{background:#fff;border:2px solid #dcc294;border-radius:12px;min-height:48px;padding:0 14px;width:100%;color:#2c1712}
 #born .sg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#born button{background:#ead5ad;color:#2c1712;font-weight:700}#born button.on{background:#0f7f77;color:#fff}#born button small{display:block;font-weight:500;font-size:13px;line-height:1.25}#born .go{background:#a3301c;color:#fff;font-size:18px;min-height:52px}#born .tx{background:transparent;text-decoration:underline;font-weight:500}
-@media(min-width:860px){#hud{inset-inline:12px auto;bottom:calc(76px + var(--sb));width:440px;border-radius:18px;border:0}#joy{left:26px;bottom:calc(96px + var(--sb))}#job{bottom:calc(210px + var(--sb))}}
+html[dir=ltr] #hud .bs span{grid-template-columns:3.7em 1fr}@media(min-width:860px){#hud{inset-inline:12px auto;bottom:calc(76px + var(--sb));width:440px;border-radius:18px;border:0}#joy{left:26px;bottom:calc(96px + var(--sb))}#job{bottom:calc(210px + var(--sb))}}
+@media(max-height:640px){#born{align-items:start}#born canvas{display:none}}@media(min-width:860px) and (max-height:700px){#joy{left:auto;right:26px}}
 </style>
 <div id="joy" hidden aria-label="عصا المشي"><i></i></div><div id="hud" hidden><div class="u"></div><div id="chips"></div></div>
 <div id="job" hidden></div><div id="born" hidden></div>
@@ -110,6 +111,7 @@ ul.l{list-style:none;margin:0;padding:0}ul.l li{padding:8px 0;border-bottom:1px 
 <script src="life.js"></script>
 <script src="art.js"></script>
 <script src="saga.js"></script>
+<script src="en.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

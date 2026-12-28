@@ -123,7 +123,7 @@ function newGame() {
   all.filter(p => age(p) >= 18 && age(p) < 62).sort((a, b) => b.edu - a.edu).forEach(p => findJob(p, true));
   for (const a of all) for (let i = 0; i < 4; i++) { const b = pick(all); if (b !== a && !rel(a, b)) link(a, b, rr(5, 48) | 0); }
   all.forEach(setGoal); S.log = [];
-  pickRuler(); while (S.t < DAY + 16.4 * 60) step(2); S.evT = S.t + 50; S.unread = 0;
+  pickRuler(); while (S.t < DAY + 7.5 * 60) step(2); S.evT = S.t + 260; S.unread = 0;
 }
 
 /* ---------- الشغل ---------- */

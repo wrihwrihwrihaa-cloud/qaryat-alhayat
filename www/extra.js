@@ -25,6 +25,18 @@ const MIS = [
   { k: 'biz', t: 'امتلك مشروعك', h: 'اجمع المبلغ واشتر محل من مكانه', at: () => 'bakery', ok: p => Object.values(S.pl).some(q => q.own === p.id), a: 18 },
   { k: 'boss', t: 'صر حاكم البلاد', h: 'اكسب قلوب الناس وترشّح من مركز القرية', at: () => 'hall', ok: p => S.ruler === p.id, a: 25 }
 ];
+/* أول دقيقة: أربع خطوات قصيرة قبل الأهداف */
+const TUT = [
+  { t: () => `سلّم على جارك ${P(S.tq)?.name || ''}`, h: 'امش له بالعصا واضغط «سولف»', at: () => 'p' + S.tq, ok: () => S.tdone === 'talk' },
+  { t: () => 'القَ أول وظيفة', h: 'روح مركز القرية واضغط «الوظائف»', at: () => 'hall', ok: p => !!p.job },
+  { t: () => 'ابدأ أول دوام', h: 'روح مكان شغلك، واضغط لما يوصل المؤشر الأخضر', at: p => p.job ? JOBS[p.job].at : 'hall', ok: () => S.tdone === 'hit' },
+  { t: () => 'ارجع لبيتك وكل', h: 'الأكل والنوم يرجّعون طاقتك', at: p => 'h' + p.home, ok: p => p.act && ['eat', 'sleep'].includes(p.act.k) }
+];
+const tut = p => { if (!S.tut) return null; if (!p || age(p) < 18 || (S.tut === 1 && (!P(S.tq) || P(S.tq).dead))) { S.tut = 0; return null; } return TUT[S.tut - 1] || null; };
+function startTut(p) { // جار واقف قريب ينتظرك
+  const q = living().filter(z => z !== p && age(z) > 19 && age(z) < 70 && !z.jail && z.home !== p.home).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (!q) return;
+  q.path = null; q.hid = false; q.x = clamp(p.x + (p.x > W / 2 ? -150 : 150), 40, W - 40); q.y = p.y + 6; q.at = ''; q.arr = true; q.act = { k: 'idle', x: 0, end: S.t + 60 }; S.tut = 1; S.tq = q.id; S.tdone = '';
+}
 const mission = p => { p.mis = p.mis || {}; const a = age(p); return MIS.find(m => !p.mis[m.k] && a >= m.a && (!m.if || m.if(p))); };
 function checkMis(p) { p.mis = p.mis || {}; for (const m of MIS) if (!p.mis[m.k] && m.ok(p)) { p.mis[m.k] = year(); const r = money(120); p.money += r; J(p, 10); lifeAdd(p, m.t); return [m, r]; } return null; }
 const lifeAdd = (p, x) => { (p.life = p.life || []).push([year(), x]); };
