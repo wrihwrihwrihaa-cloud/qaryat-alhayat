@@ -6,6 +6,7 @@ let TRX = x => x;
 window.LANG_EN = LANG === 'en';
 if (LANG === 'en') {
   const D = {
+"تجاهل":"Ignore",
 "الأهالي":"People",
 "الأشخاص":"People",
 "وين تروح؟":"Go to…",
