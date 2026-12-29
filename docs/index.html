@@ -103,7 +103,7 @@ html[dir=ltr] #hud .bs span{grid-template-columns:3.7em 1fr}@media(min-width:860
 <div id="job" hidden></div><div id="born" hidden></div>
 <div id="dock">
 <div id="speed" role="group" aria-label="السرعة"><button data-s="0">وقّف</button><button data-s="4">×1</button><button data-s="20">×5</button><button data-s="80">×20</button><button data-s="480">×120</button></div>
-<div id="nav"><button data-n="people">سجل الأهالي</button><button data-n="news">الأخبار <b id="un" hidden></b></button><button data-n="town" id="tn">البلاد</button></div>
+<div id="nav"><button data-n="go" id="ngo" hidden>وين تروح؟</button><button data-n="people">الأهالي</button><button data-n="news">الأخبار <b id="un" hidden></b></button><button data-n="town" id="tn">البلاد</button></div>
 </div>
 <script src="web.js"></script>
 <script src="sim.js"></script>
@@ -116,6 +116,13 @@ html[dir=ltr] #hud .bs span{grid-template-columns:3.7em 1fr}@media(min-width:860
 <script src="art.js"></script>
 <script src="saga.js"></script>
 <script src="en.js"></script>
+<style>
+#nav #ngo{background:var(--ye);color:#2c1712;font-weight:800}#toast.v{top:calc(14px + var(--st))}#nav #ngo.on{background:var(--ink)}
+#sheet.mid{max-height:min(62%,calc(100% - 200px - var(--sb)))}.r.pr img,#head>img{width:46px;height:46px;border-radius:12px;background:#e2b572;flex:none}#head>img{width:56px;height:56px}
+.r em small{text-align:end;font-weight:500}.chips.two button{flex:1!important}.ma{margin-top:8px}.ma button{line-height:1.25}.ma .hot{background:var(--tq);color:#0d2f2c}.ma .lv{background:#ff9dbb;color:#3a0f1e}.ma button:disabled{opacity:.45}.rl{padding:0}
+.web{display:block;width:100%;max-width:420px;margin:0 auto}.web text{font:700 12px Tajawal,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+@media(min-width:860px){#sheet.mid{max-height:none}}
+</style>
 <script src="app.js"></script>
 </body>
 </html>

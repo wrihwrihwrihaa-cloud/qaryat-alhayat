@@ -4,7 +4,7 @@ const DAY = 1440, YEAR = 7; // أسبوع في القرية = سنة من الع
 const rnd = Math.random, pick = a => a[rnd() * a.length | 0], clamp = (v, a = 0, b = 100) => v < a ? a : v > b ? b : v;
 const chance = x => rnd() < x, rr = (a, b) => a + rnd() * (b - a);
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-const HOOK = { say() {}, news() {}, built() {}, card() {}, ask() { autoPick(); }, gap: () => 1, reach() {}, meDone() {}, meMsg() {}, prop: () => false, busy: () => false };
+const HOOK = { say() {}, news() {}, built() {}, card() {}, ask() { autoPick(); }, gap: () => 1, reach() {}, chase() {}, meDone() {}, meMsg() {}, prop: () => false, busy: () => false };
 
 /* ---------- الخريطة ---------- */
 const W = 3240, H = 1500, ROADY = [300, 580, 860, 1140], ROADX = [430, 905, 1375, 1712, 2155, 2700];
@@ -409,6 +409,7 @@ function step(dt) {
   const h = hour(); if (h >= 21.4) { const w = S.wed.filter(w => w.d <= today()); if (w.length) { S.wed = S.wed.filter(w => w.d > today()); w.forEach(marry); } }
   for (const id in S.people) {
     const p = S.people[id]; if (p.dead) continue; live(p, dt); if (id == S.me && !S.auto) { meStep(p, dt); continue; }
+    if (HOOK.hold === p.id) continue; // واقف يكلّمك
     if (p.path) { move(p, dt); continue; }
     if (!p.act) { decide(p); continue; }
     if (S.t >= p.act.end) { finish(p); if (!p.dead) decide(p); continue; }

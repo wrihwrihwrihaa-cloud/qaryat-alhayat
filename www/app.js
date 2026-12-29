@@ -115,7 +115,7 @@ function frame(now) {
   for (const w of S.wip) works(c, w, t);
   for (const f of S.fx) if (f.k === 'veh') { let d = Math.min(f.L, (S.t - f.t0) * 26); for (let i = 1; i < f.pts.length; i++) { const a = f.pts[i - 1], b = f.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l || i === f.pts.length - 1) { const q = l ? Math.min(1, d / l) : 1; if (Math.abs(b[0] - a[0]) > 1) f.d = b[0] > a[0] ? 1 : -1; car(c, a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, f.d || 1, '', f.v, t); break; } d -= l; } }
   for (const p of out) { if (p.id === S.me) { c.fillStyle = 'rgba(69,205,189,.35)'; c.strokeStyle = '#45cdbd'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(p.x, p.y, 16, 7, 0, 0, 7); c.fill(); c.stroke(); const q = p.y - (p.drv || S.drive ? 38 : 50) + Math.sin(t * 4) * 2.5; c.fillStyle = '#45cdbd'; c.beginPath(); c.moveTo(p.x - 7, q - 8); c.lineTo(p.x + 7, q - 8); c.lineTo(p.x, q + 1); c.fill(); }
-    if (p.id === sel) { c.strokeStyle = '#ffc648'; c.lineWidth = 3; c.beginPath(); c.ellipse(p.x, p.y, 15, 6, 0, 0, 7); c.stroke(); } if ((p.drv && p.path) || (p.id === S.me && S.drive && p.car && !S.auto)) carsN.push(p), car(c, p.x, p.y + 4, p.dir || 1, CARC[p.car % 6]); else man(c, p, p.x, p.y, t, 1, (p.path && spd) || (p.id === S.me && joyOn)); }
+    if (p.id === sel) { c.strokeStyle = '#ffc648'; c.lineWidth = 3; c.beginPath(); c.ellipse(p.x, p.y, 15, 6, 0, 0, 7); c.stroke(); } if ((p.drv && p.path) || (p.id === S.me && S.drive && p.car && !S.auto)) carsN.push(p), car(c, p.x, p.y + 4, p.dir || 1, CARC[p.car % 6]); else man(c, p, p.x, p.y, t, 1, (p.path && spd && HOOK.hold !== p.id) || (p.id === S.me && joyOn)); }
   SAGA.over(c, t, VR, QL);
   for (const f of S.fx) if (f.k === 'fire' && S.houses[f.h]) { const q = HOMES[S.houses[f.h].s], y = baseY(q.r, q.x); smoke(c, q.x, y - 70, t, '45,30,30', 10, 1.7); flames(c, q.x, y - 40, t, 1.05); }
   if (QL < 2 && dk < .6 && S.sky !== 'غبار') { c.globalAlpha = 1 - dk; for (let i = 0; i < 4; i++) c.drawImage(CLOUD, (seed(i + 3) * W + t * 11) % (W + 400) - 400, 120 + i * 330, 520, 230); c.strokeStyle = '#4a2a22'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const x = (t * 46 + i * 24 + 300) % 2600 - 300, y = 210 + Math.sin(t * .3) * 60 + Math.abs(i - 3) * 13, w = Math.sin(t * 9 + i) * 4; c.beginPath(); c.moveTo(x - 7, y - w); c.quadraticCurveTo(x - 3, y - 3, x, y); c.quadraticCurveTo(x + 3, y - 3, x + 7, y - w); c.stroke(); } c.globalAlpha = 1; }
@@ -166,7 +166,7 @@ function famTab(p) {
   const sib = p.dad || p.mom ? Object.values(S.people).filter(q => q !== p && ((p.dad && q.dad === p.dad) || (p.mom && q.mom === p.mom))) : [];
   const ids = new Set([...R.map(r => r[0]), ...sib.map(s => s.id)]), fr = Object.entries(p.rel).filter(([i]) => P(i) && !ids.has(+i)).sort((a, b) => b[1] - a[1]);
   const sub = q => q.dead ? 'متوفي' : yrs(q) + '، ' + jobName(q);
-  return `<h3>العائلة</h3>${R.map(([i, n]) => row(P(i), n + '، ' + sub(P(i)))).join('') + sib.map(s => row(s, (s.f ? 'أخت' : 'أخ') + '، ' + sub(s))).join('') || '<p class="n">ما فيه عائلة بالقرية</p>'}${p.dead ? '' : `<h3>ناس مهمين</h3>${fr.slice(0, 7).map(([i, v]) => row(P(i), relW(v) + (p.love === +i ? '، وقلبه مايل' : ''), Math.round(v))).join('') || '<p class="n">ما كوّن علاقات بعد</p>'}${fr.length > 7 && fr.at(-1)[1] < 0 ? row(P(fr.at(-1)[0]), relW(fr.at(-1)[1]), Math.round(fr.at(-1)[1])) : ''}`}`;
+  return `${p.dead ? '' : '<h3>شبكة العلاقات</h3>' + GO.web(p, 'p')}<h3>العائلة</h3>${R.map(([i, n]) => row(P(i), n + '، ' + sub(P(i)))).join('') + sib.map(s => row(s, (s.f ? 'أخت' : 'أخ') + '، ' + sub(s))).join('') || '<p class="n">ما فيه عائلة بالقرية</p>'}${p.dead ? '' : `<h3>ناس مهمين</h3>${fr.slice(0, 7).map(([i, v]) => row(P(i), relW(v) + (p.love === +i ? '، وقلبه مايل' : ''), Math.round(v))).join('') || '<p class="n">ما كوّن علاقات بعد</p>'}${fr.length > 7 && fr.at(-1)[1] < 0 ? row(P(fr.at(-1)[0]), relW(fr.at(-1)[1]), Math.round(fr.at(-1)[1])) : ''}`}`;
 }
 const FL = [['all', 'الكل'], ['rich', 'الأغنى'], ['poor', 'المحتاجين'], ['love', 'العشّاق والعزّاب'], ['wed', 'المتزوجين'], ['sad', 'المتضايقين'], ['joy', 'الأسعد'], ['kid', 'الأطفال'], ['jail', 'المساجين']];
 let fl = 'all', order = null; const faces = {};
@@ -181,14 +181,113 @@ function regHTML() {
 }
 const TABS = { p: [['now', 'الحين'], ['fam', 'العلاقات'], ['work', 'الشغل'], ['mem', 'الذكريات'], ['talk', 'سوالف']] };
 
+/* «وين تروح؟»: تختار مكان أو شخص، وشخصيتك تمشي له لحالها، وإذا وصلت تطلع قائمة التفاعل. ومعها شبكة العلاقات. */
+const GO = (() => {
+  let gt = 'pl', gf = 'all', ord = null, F = [], chaseT = 0;
+  const pid = v => typeof v === 'string' && /^p\d+$/.test(v) ? +v.slice(1) : 0;
+  const isHome = v => /^h\d+$/.test(v), ok = q => q && !q.dead && !q.jail;
+  const gap = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+  const DESC = { school: 'تعليم الصغار', clinic: 'علاج', bakery: 'خبز ووظائف', mosque: 'صلاة وراحة', shop: 'مقاضي البيت', souq: 'هدايا وحيوانات وسيارات', cafe: 'وجبة وقهوة وناس', tailor: 'خياطة ووظائف', workshop: 'نجارة ووظائف', hall: 'وظائف وبيوت جديدة', park: 'ونسة وتمشية', barn: 'غنم ووظائف', farm: 'تمشية وشغل', palms: 'تمشية وظل', wadi: 'صيد السمك', univ: 'دورات ومحاضرات', bank: 'حساب وقروض', hospital: 'علاج', mall: 'هدايا وتمشية' };
+  const pn = v => v === 'wadi' ? 'الوادي' : isHome(v) ? (ME() && +v.slice(1) === ME().home ? 'بيتك' : 'بيت ' + S.houses[v.slice(1)].fam) : PL[v].n;
+  const name = v => pid(v) ? P(pid(v)).name : pn(v);
+  const trip = p => p && p.path && S.then ? S.then : 0;
+
+  /* الوصول: أول ما توصل تنفتح القائمة */
+  function meet(v) { const id = pid(v); if (id && !ok(P(id))) return; tgt = id; HOOK.hold = id; open({ n: 'meet', v }); }
+  function start(v) {
+    const p = ME(); if (!p || p.jail) return; if (!spd) spd = 4; const id = pid(v), q = id && P(id);
+    if (id && !ok(q)) return toast('ما تقدر توصل له الحين'); close(); if (S.auto) return;
+    if (id ? gap(p, q) < 60 : nearPlace(p) === (v === 'h' + p.home ? 'home' : v)) { if (p.act && p.act.k !== 'idle') wake(p); p.path = null; S.then = 0; return meet(v); }
+    goThere(v); hud();
+  }
+  /* الناس تتحرك: نلحق الشخص وين ما راح */
+  function chase(p) {
+    const id = pid(S.then); if (!id) return; const q = P(id), n = performance.now();
+    if (!ok(q)) { p.path = null; S.then = 0; p.at = zone(p); HOOK.meMsg('ما تقدر توصل له الحين'); return; }
+    if (gap(p, q) < 34) { p.path = [[p.x, p.y]]; return; } if (n - chaseT < 350) return; chaseT = n;
+    const e = p.path[p.path.length - 1]; if (Math.hypot(e[0] - q.x, e[1] - q.y) > 45) walkTo(q.x + 16, q.y + (q.hid ? 12 : 2), S.then);
+  }
+  function reach(v) { const id = pid(v), q = id && P(id), p = ME(); if (id && ok(q) && gap(p, q) > 78) return goThere(v); if (view || S.ev || S.dil || S.qo || S.prop) { if (id) tgt = id; return; } meet(v); }
+  const tick = () => { HOOK.hold = view && view.n === 'meet' && pid(view.v) ? pid(view.v) : 0; };
+
+  /* ---------- قائمة الأماكن والناس ---------- */
+  const far = (p, x, y) => { const d = Math.hypot(p.x - x, p.y - y); return d < 90 ? 'عندك' : d < 700 ? 'قريب' : d < 1500 ? 'متوسط البعد' : 'بعيد'; };
+  const at = (p, v) => where(p, v) || [p.x, p.y];
+  const pRow = (p, v, sub) => { const [x, y] = at(p, v), n = living().filter(q => q !== p && q.at === v).length; return `<button class="r" data-go="${v}"><span>${esc(pn(v))}<small>${esc(sub || DESC[v] || 'وظائف')}</small></span><em>${far(p, x, y)}${n ? `<small>${n} موجودين</small>` : ''}</em></button>`; };
+  const family = (p, q) => q.id === p.sp || q.id === p.eng || q.id === p.dad || q.id === p.mom || p.kids.includes(q.id) || (p.dad && q.dad === p.dad) || (p.mom && q.mom === p.mom) || q.home === p.home;
+  const FT = [['all', 'الكل'], ['near', 'القريبين منك'], ['fam', 'أهلك'], ['fr', 'أصحابك'], ['wed', 'مناسبين للزواج']];
+  function people(p) {
+    if (!ord) { const f = { all: () => 1, near: () => 1, fam: q => family(p, q), fr: q => rel(q, p) > 25, wed: q => canWed(p, q) }[gf], s = q => (family(p, q) ? 200 : 0) + rel(q, p); ord = living().filter(q => q !== p && age(q) > 2 && !q.jail && f(q)).sort((a, b) => gf === 'near' ? gap(p, a) - gap(p, b) : s(b) - s(a) || gap(p, a) - gap(p, b)).slice(0, gf === 'near' ? 14 : 60).map(q => q.id); }
+    return ord.map(P).filter(ok).map(q => { const v = rel(q, p); return `<button class="r pr" data-go="p${q.id}"><img alt="" src="${img(q)}"><span>${esc(full(q))}<small>${v ? relW(v) : 'ما تعرفه'.replace('تعرفه', q.f ? 'تعرفها' : 'تعرفه')} · ${esc(doing(q))}</small></span><em>${far(p, q.x, q.y)}</em></button>`; }).join('') || '<p class="n">ما فيه أحد هنا للحين. تعرّف على الناس أول</p>';
+  }
+  function goView() {
+    const p = ME(); if (!p) return null;
+    const H0 = '<div class="t"><h2>وين تروح؟</h2><p>اختر، وشخصيتك تمشي لحالها</p></div>';
+    const T = `<div class="chips two"><button data-gt="pl" class="${gt === 'pl' ? 'on' : ''}">الأماكن</button><button data-gt="pe" class="${gt === 'pe' ? 'on' : ''}">الأشخاص</button></div>${gt === 'pe' ? `<div class="chips">${FT.map(([k, n]) => `<button data-gf="${k}" class="${gf === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}`;
+    if (gt === 'pe') return [H0, T, people(p)];
+    const work = p.job && JOBS[p.job].at, first = pRow(p, 'h' + p.home, 'أكل ونوم ومذاكرة') + (work && isOpen(work) ? pRow(p, work, 'مكان شغلك') : '');
+    return [H0, T, first + '<h3>كل الأماكن</h3>' + Object.keys(PL).filter(k => isOpen(k) && k !== work && k !== 'jail').concat('wadi').map(k => pRow(p, k)).join('')];
+  }
+
+  /* ---------- شبكة العلاقات ---------- */
+  const COL = { fam: '#ffc648', love: '#ff9dbb', good: '#45cdbd', meh: '#b08d78', bad: '#ff8466' };
+  function tie(q, r) { // وش يقرب له
+    const v = rel(q, r), w = (n, c) => ({ n, c, v });
+    if (q.sp === r.id) return w(r.f ? 'زوجته' : 'زوجها', 'love'); if (q.eng === r.id) return w(r.f ? 'خطيبته' : 'خطيبها', 'love');
+    if (q.dad === r.id) return w('الأب', 'fam'); if (q.mom === r.id) return w('الأم', 'fam'); if (q.kids.includes(r.id)) return w(r.f ? 'بنت' : 'ولد', 'fam');
+    if ((q.dad && q.dad === r.dad) || (q.mom && q.mom === r.mom)) return w(r.f ? 'أخت' : 'أخ', 'fam');
+    return w(relW(v), v > 25 ? 'good' : v < 0 ? 'bad' : 'meh');
+  }
+  function web(q, attr) {
+    const M = ME(), L = living().filter(r => r !== q && (rel(q, r) || tie(q, r).c === 'fam' || tie(q, r).c === 'love')).map(r => { const t = tie(q, r); return { r, ...t, s: (t.c === 'love' ? 400 : t.c === 'fam' ? 300 : 0) + (r === M ? 500 : 0) + Math.abs(t.v) }; }).sort((a, b) => b.s - a.s).slice(0, 8);
+    if (!L.length) return '<p class="n">ما كوّن علاقات بعد</p>'; L.sort((a, b) => a.r.id - b.r.id);
+    const X = 170, Y0 = 150, n = L.length, pos = L.map((_, i) => { const a = -Math.PI / 2 + i / n * Math.PI * 2; return [X + Math.cos(a) * 124, Y0 + Math.sin(a) * 108]; });
+    let s = ''; const ln = (a, b, c, w, o, d) => `<line x1="${a[0] | 0}" y1="${a[1] | 0}" x2="${b[0] | 0}" y2="${b[1] | 0}" stroke="${c}" stroke-width="${w}" opacity="${o}"${d ? ' stroke-dasharray="5 5"' : ''}/>`;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const t = tie(L[i].r, L[j].r); if (t.c === 'fam' || t.c === 'love' || t.v > 50 || t.v < -20) s += ln(pos[i], pos[j], COL[t.c], 1.5, .4, t.c === 'bad'); }
+    L.forEach((l, i) => { s += ln([X, Y0], pos[i], COL[l.c], 2 + Math.min(100, Math.abs(l.v)) / 22, .95, l.c === 'bad'); });
+    const face0 = (r, x, y, R, c) => `<circle cx="${x}" cy="${y}" r="${R + 2.5}" fill="${c}"/><clipPath id="w${r.id}"><circle cx="${x}" cy="${y}" r="${R}"/></clipPath><circle cx="${x}" cy="${y}" r="${R}" fill="#e2b572"/><image href="${img(r)}" x="${x - R}" y="${y - R}" width="${R * 2}" height="${R * 2}" clip-path="url(#w${r.id})"/>`;
+    L.forEach((l, i) => { const [x, y] = pos[i].map(Math.round), me = l.r === M; s += `<g ${me ? '' : `data-${attr}="${l.r.id}" role="button" style="cursor:pointer"`}>${face0(l.r, x, y, 20, COL[l.c])}<text x="${x}" y="${y + 36}" fill="#fff1dc">${me ? 'أنت' : esc(l.r.name)}</text><text x="${x}" y="${y + 50}" fill="${COL[l.c]}">${l.n}</text></g>`; });
+    s += face0(q, X, Y0, 29, '#fff1dc');
+    return `<svg class="web" viewBox="0 0 340 320">${s}</svg><div class="lg"><span><i style="background:${COL.love}"></i>حب</span><span><i style="background:${COL.fam}"></i>عائلة</span><span><i style="background:${COL.good}"></i>صداقة</span><span><i style="background:${COL.meh}"></i>معرفة</span><span><i style="background:${COL.bad}"></i>خلاف</span></div>`;
+  }
+
+  /* ---------- قائمة الوصول ---------- */
+  function groups() { const G = []; for (const a of acts()) if (a[1]) { if (!G.length) G.push([]); G.at(-1).push(a); } else G.push(Object.assign([], { n: a[0] })); return G; }
+  const btns = () => F.map((a, i) => `<button data-ma="${i}" class="${a[2]}" ${a[3] ? 'disabled' : ''}>${esc(Y(a[0]))}</button>`).join('');
+  function meetView() {
+    const p = ME(), v = view.v, id = pid(v); if (!p || S.auto || p.jail) return null; if (p.act && p.act.k !== 'idle') return null;
+    if (id) {
+      const q = P(id); if (!ok(q) || gap(p, q) > 78) return null; tgt = id; const c = P(view.w) || q, r = rel(q, p);
+      F = groups()[0].filter(a => !['شخص ثاني', 'حياته', 'حياتها'].includes(a[0]));
+      const H0 = `<img alt="" src="${img(q)}"><div class="t"><h2>${esc(full(q))}</h2><p>${yrs(q)}، ${jobName(q)}</p></div>`;
+      return [H0, '', `<div class="m rl"><span>${r ? relW(r) : 'توّكم تتعارفون'}</span><u><i class="${r < 0 ? 'lo' : 'y'}" style="width:${Math.abs(Math.round(r))}%"></i></u><b>${Math.round(r)}</b></div><div class="g ma">${btns()}</div>
+        <h3>${c === q ? 'شبكة العلاقات' : `علاقات ${esc(c.name)}`}</h3><p class="n" style="margin:0">اضغط أي وجه تشوف علاقاته</p>${web(c, 'web')}${c === q ? '' : `<div class="g" style="margin-bottom:6px"><button class="go" data-go="p${c.id}">${g(c, 'روح له', 'روح لها')}</button><button data-web="${q.id}">ارجع لـ${esc(q.name)}</button></div>`}<button data-p="${q.id}" style="width:100%">كل شي عن ${esc(q.name)}</button>`];
+    }
+    const o = at(p, v), here = living().filter(q => q !== p && age(q) > 2 && ok(q) && (q.at === v || (!q.path && !q.hid && Math.hypot(q.x - o[0], q.y - o[1]) < 110))).slice(0, 14); tgt = 0;
+    const G = groups(), n = v === 'h' + p.home ? 'بيتك' : pn(v); F = G.filter(x => x.n === n).flat();
+    return [`<div class="t"><h2>${esc(n)}</h2><p>${here.length ? here.length + ' موجودين الحين' : 'ما فيه أحد الحين'}</p></div>`, '', `${F.length ? `<h3>وش تسوي هنا؟</h3><div class="g ma">${btns()}</div>` : ''}${here.length ? `<h3>مين هنا؟</h3>${here.map(q => `<button class="r pr" data-go="p${q.id}"><img alt="" src="${img(q)}"><span>${esc(full(q))}<small>${rel(q, p) ? relW(rel(q, p)) : 'ما تعرفه'.replace('تعرفه', q.f ? 'تعرفها' : 'تعرفه')} · ${esc(doing(q))}</small></span></button>`).join('')}` : ''}<button data-gt="pl" style="width:100%;margin-top:8px">روح مكان ثاني</button>`];
+  }
+  const viewOf = n => n === 'go' ? goView() : meetView();
+  /* يرجّع true إذا الضغطة له */
+  function click(d) {
+    if (d.go) start(d.go); else if (d.gt) { gt = d.gt; ord = null; open({ n: 'go' }); } else if (d.gf) { gf = d.gf; ord = null; open({ n: 'go' }); }
+    else if (d.web) { view.w = +d.web; lastB = '?'; ui(); }
+    else if (d.ma) { const a = F[+d.ma], v0 = view; if (!a || a[3]) return true; a[1](); const p = ME(); if (view === v0 && p && ((p.act && p.act.k !== 'idle') || p.path)) close(); else if (view === v0) { lastB = '?'; ui(); } hud(); }
+    else return false; return true;
+  }
+  const menuOpen = () => { ord = null; open({ n: 'go' }); };
+  return { start, meet, reach, chase, tick, trip, name, viewOf, click, web, menuOpen, pid };
+})();
+HOOK.chase = p => GO.chase(p);
+
 /* ---------- أنت ---------- */
 let camMe = true, joyOn = false, jv = [0, 0], keys = {}, hudT = 0, menu = { items: [] }, tgt = 0, lastU = '', lastC = '', chipF = [], warnT = 0, game = null;
 const showMenu = (t, s, items) => { menu = { t, s, items }; open({ n: 'menu', t: t + rnd() }); };
 HOOK.meMsg = x => { if (ready && S.tut !== 1) toast(x); };
 HOOK.meDone = k => { if (!ready) return; const p = ME(); if (k === 'work') { game = null; $('job').hidden = true; toast(`خلص الدوام. لك ${fmt(p.due)} ريال تنزل يوم الجمعة`); } else if (k === 'sleep') toast('صباح الخير، نمت زين'); else if (k === 'study') toast(`تعليمك صار ${Math.round(p.edu)} من 100`); save(false); };
-HOOK.reach = f => { if (f[0] === 'p') tgt = +f.slice(1); hud(); };
+HOOK.reach = f => { GO.reach(f); hud(); };
 function walkTo(x, y, then) { const p = ME(); if (!p || p.jail) return; if (p.act && p.act.k !== 'idle') wake(p); S.then = then || 0; p.act = null; p.hid = false; camMe = true; x = clamp(x, 12, W - 12); y = clamp(y, 150, H - 90); if (Math.hypot(x - p.x, y - p.y) < 230 && rowOf(y) === rowOf(p.y)) p.path = [[x, y]]; else { p.path = route(p.x, p.y, { r: rowOf(y), x }); p.path.push([x, y]); } p.to = ''; p.inn = 0; p.at = ''; p.drv = 0; if (!spd) spd = 4; }
-function goThere(v) { if (v[0] === 'p' && /^p\d+$/.test(v)) { const q = P(+v.slice(1)); if (q.hid) toast(`${q.name} داخل، بتلقاه عند الباب`.replace('بتلقاه', q.f ? 'بتلقاها' : 'بتلقاه')); return walkTo(q.x + 16, q.y + (q.hid ? 12 : 2), v); } const s = spot(v); walkTo(s.x, s.y + (s.inn ? 10 : 0)); }
+function goThere(v) { if (v === 'wadi') return walkTo(ME().x, 1400, v); if (v[0] === 'p' && /^p\d+$/.test(v)) { const q = P(+v.slice(1)); if (q.hid) toast(`${q.name} داخل، بتلقاه عند الباب`.replace('بتلقاه', q.f ? 'بتلقاها' : 'بتلقاه')); return walkTo(q.x + 16, q.y + (q.hid ? 12 : 2), v); } const s = spot(v); walkTo(s.x, s.y + (s.inn ? 10 : 0), v); }
 function solid(x, y) { return HIT.some(h => !PL[h[0]]?.a || ['bakery', 'shop', 'cafe', 'tailor', 'workshop'].includes(h[0]) ? x > h[1] + 2 && x < h[1] + h[3] - 2 && y < h[2] + h[4] - 14 && y > h[2] + h[4] - 62 : false); }
 function meFrame(el, now) {
   const p = ME(); if (!p || S.auto || S.ev || S.prop || S.dil || S.qo || p.jail || !$('born').hidden) { joyOn = false; return; } let [x, y] = jv; if (keys.l) x -= 1; if (keys.r) x += 1; if (keys.u) y -= 1; if (keys.d) y += 1; const L = Math.hypot(x, y);
@@ -260,14 +359,14 @@ function tutTick(p, T0) { // مكافأة سريعة مع كل خطوة
 }
 function goalUI(p) { const T0 = p && tut(p), m = p && (T0 || mission(p)), on = !!(m || (p && S.q)) && !view && !S.auto && !p.jail && !cur && $('born').hidden, h = !on ? '' : S.q && P(S.q.id) ? `${esc(Y(S.q.s))}<small>طلب ${esc(P(S.q.id).name)}، ${S.q.d - today() > 1 ? 'باقي يومين' : S.q.d - today() === 1 ? 'باقي يوم' : 'آخر يوم!'}</small>` : T0 ? `<i>${S.tut}/${TUT.length}</i>${esc(Y(m.t()))}<small>${esc(Y(m.h))}</small>` : `هدفك: ${esc(Y(m.t))}<small>${esc(Y(WD(typeof m.h === 'function' ? m.h() : m.h)))}</small>`; $('goal').hidden = !on; if (on && lastG !== h) { lastG = h; $('goal').innerHTML = h; } tutTick(p, T0); if (p && performance.now() > misT) { misT = performance.now() + 900; const d = checkMis(p); if (d) { SND.play('win'); queue.push({ k: 'mile', b: 'year', t: 'حققت هدف!', x: `${Y(d[0].t)}. جائزتك ${fmt(d[1])} ريال، و${mission(p) ? 'هدفك الجاي: ' + Y(mission(p).t) : 'خلّصت كل الأهداف!'}`, ids: [], big: 1 }); } } }
 const lifeHTML = p => `<h3>أهدافك (${Object.keys(p.mis || {}).length} من ${MIS.length})</h3><ul class="l">${MIS.map(m => `<li>${(p.mis || {})[m.k] ? `<span class="done">${esc(Y(m.t))}</span><small>تحقق ${p.mis[m.k]}</small>` : `${esc(Y(m.t))}<small>${esc(Y(WD(typeof m.h === 'function' ? m.h() : m.h)))}</small>`}</li>`).join('')}</ul>${(p.life || []).length ? `<h3>ألبوم حياتك</h3><ul class="l">${p.life.slice().reverse().map(l => `<li>${esc(l[1])}<small>${l[0]}</small></li>`).join('')}</ul>` : ''}`;
-$('bh').onclick = () => open({ n: 'help' }); $('goal').onclick = () => { const p = ME(), T0 = !S.q && tut(p), v = T0 && T0.at(p); if (v) { if (!spd) spd = 4; goThere(v); } else open({ n: 'life' }); }; $('bg').onclick = () => open({ n: 'saga' }); $('bm').onclick = () => view && view.n === 'map' ? close() : open({ n: 'map' }); const bsU = () => { $('bw').style.display = SND.off ? 'none' : ''; $('bs').setAttribute('aria-label', SND.off ? 'شغّل الصوت' : 'اكتم الصوت'); }; $('bs').onclick = () => { toast(SND.toggle() ? 'الصوت مكتوم' : 'الصوت شغّال'); bsU(); }; bsU();
+$('bh').onclick = () => open({ n: 'help' }); $('goal').onclick = () => { const p = ME(), T0 = !S.q && tut(p), v = T0 && T0.at(p); if (v) { GO.start(v); } else open({ n: 'life' }); }; $('bg').onclick = () => open({ n: 'saga' }); $('bm').onclick = () => view && view.n === 'map' ? close() : open({ n: 'map' }); const bsU = () => { $('bw').style.display = SND.off ? 'none' : ''; $('bs').setAttribute('aria-label', SND.off ? 'شغّل الصوت' : 'اكتم الصوت'); }; $('bs').onclick = () => { toast(SND.toggle() ? 'الصوت مكتوم' : 'الصوت شغّال'); bsU(); }; bsU();
 addEventListener('pointerdown', e => { SND.init(); if (e.target.closest && e.target.closest('button')) SND.play('click'); }, true);
 function mapDraw() { const m = $('mc'); if (!m) return; const w = m.clientWidth, d = Math.min(2, devicePixelRatio || 1); if (!w) return; const k = w / W; if (m.width !== Math.round(w * d)) { m.width = w * d; m.height = H * k * d; } const c = m.getContext('2d'); c.setTransform(d * k, 0, 0, d * k, 0, 0); c.drawImage(ground, 0, 0, W, H); const dot = (x, y, col, r0) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, (r0 + 2) / k, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, r0 / k, 0, 7); c.fill(); }; const p = ME(); if (p) { const h = HOMES[house(p).s]; dot(h.x, baseY(h.r, h.x) - 20, '#e0a21e', 5); if (p.job && JOBS[p.job]) { const q = where(p, JOBS[p.job].at); if (q) dot(q[0], q[1] - 26, '#c93434', 5); } const s = p.sp && P(p.sp); if (s) dot(s.x, s.y, '#e8558a', 4); const g0 = mission(p), q = g0 && where(p, g0.at(p)); if (q) dot(q[0], q[1], '#ffc648', 5); dot(p.x, p.y, '#0f9f90', 7); } }
 $('sheet').addEventListener('click', e => { if (e.target.id !== 'mc') return; const b = e.target.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H; close(); if (ME() && !S.auto) walkTo(x, y); else { cam.x = x; cam.y = y; } });
-function hud() { goalUI(ME());
+function hud() { GO.tick(); goalUI(ME());
   const p = ME(), on = !!p && !view && $('born').hidden && !(cur && cur.dec); $('hud').hidden = !on; const busy = p && p.act && !['idle'].includes(p.act.k) && !p.path, ctl = on && !S.auto && !p.jail; $('joy').hidden = !ctl || !!game; if (S.gone && $('born').hidden && !cur) born(); if (!on) return;
   const st = p.jail ? `بالسجن، باقي ${dur(Math.max(1, (p.jail - S.t) / DAY))}` : S.auto ? doing(p) : busy ? LBL[p.act.k] + '…' : jobName(p), bg = SAGA.badge(p), u = `<button aria-label="مستواك ${bg[0]}" data-h="me"><img alt="" src="${img(p)}"><em>${bg[0]}</em><s style="width:${Math.round(bg[1])}%"></s></button><div class="n0">${esc(p.name)}، ${age(p)}<b>${fmt(p.money)} ريال</b>${esc(st)}</div><div class="bs">${[['طاقة', p.en], ['شبع', p.food], ['ونسة', p.fu], ['ناس', p.so]].map(([n, v]) => `<span>${n}<u><i class="${v < 25 ? 'lo' : ''}" style="width:${Math.round(v)}%"></i></u></span>`).join('')}</div>`; if (u !== lastU) { lastU = u; $('hud').firstElementChild.innerHTML = u; }
-  let A; if (p.jail) A = []; else if (S.auto) A = [['أتحكم أنا', () => { S.auto = 0; if (spd >= 80) spd = 4; wake(p); camMe = true; }, 'hot']]; else if (busy) A = game ? [] : [['خلاص، قم', () => wake(p), 'hot']]; else A = acts();
+  let A; if (p.jail) A = []; else if (S.auto) A = [['أتحكم أنا', () => { S.auto = 0; if (spd >= 80) spd = 4; wake(p); camMe = true; }, 'hot']]; else if (busy) A = game ? [] : [['خلاص، قم', () => wake(p), 'hot']]; else { A = acts(); const tv = GO.trip(p); if (tv) A.unshift([`تمشي إلى ${GO.name(tv)}`, null, 'hd'], ['وقّف المشي', () => { p.path = null; S.then = 0; p.at = zone(p); }, 'hot']); }
   const h = A.map((x, i) => x[1] ? `<button data-i="${i}" class="${x[2]}" ${x[3] ? 'disabled' : ''}>${esc(Y(x[0]))}</button>` : `<span class="hd">${esc(x[0])}</span>`).join(''); chipF = A; if (h !== lastC) { const same = lastC && $('chips').scrollLeft; lastC = h; $('chips').innerHTML = h; $('chips').scrollLeft = same || 0; } $('chips').hidden = !h;
 }
 $('hud').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.h) { camMe = true; tab = 'now'; return S.auto ? open({ p: S.me }) : open({ n: 'saga' }); } const f = chipF[+b.dataset.i]; if (f && f[1]) { if (!spd) spd = 4; f[1](); hud(); } });
@@ -307,11 +406,12 @@ const put = (id, h) => { $(id).innerHTML = h; };
 function ui() {
   $('ck').textContent = year(); $('cs').textContent = `${VW < 600 ? '' : era() + ' · '}${living().length} نسمة · ${tm(S.t)}`; $('tn').textContent = 'البلاد';
   document.querySelectorAll('#speed button').forEach(b => b.classList.toggle('on', +b.dataset.s === spd)); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', !!view && view.n === b.dataset.n));
-  const un = $('un'); { const m = ME(); $('bgn').hidden = !(m && m.tp); } $('side').hidden = !!view || !$('born').hidden; un.hidden = !S.unread; un.textContent = S.unread > 99 ? '99+' : S.unread; $('sheet').classList.toggle('big', !!view && !!view.n); $('tabs').classList.toggle('col', !!view && view.n === 'people');
-  $('sheet').hidden = !view; if (!view || down) return; let H0 = '', T = '', B = '', p = null;
+  const un = $('un'); { const m = ME(); $('bgn').hidden = !(m && m.tp); } $('side').hidden = !!view || !$('born').hidden; un.hidden = !S.unread; un.textContent = S.unread > 99 ? '99+' : S.unread; $('sheet').classList.toggle('big', !!view && !!view.n); $('tabs').classList.toggle('col', !!view && (view.n === 'people' || view.n === 'go'));
+  $('ngo').hidden = !ME() || !!S.auto || !!ME().jail; $('toast').classList.toggle('v', !!view); $('sheet').classList.toggle('mid', !!view && view.n === 'meet'); $('sheet').hidden = !view; if (!view || down) return; let H0 = '', T = '', B = '', p = null;
   if (view.p) {
     p = P(view.p); if (!p) return close(); H0 = `<div class="t"><h2>${esc(full(p))}</h2><p>${p.dead ? 'متوفي عن ' + age(p) + ' سنة' : yrs(p) + '، ' + jobName(p) + (p.sp ? '، ' + g(p, 'متزوج', 'متزوجة') : p.eng ? '، ' + g(p, 'مخطوب', 'مخطوبة') : '') + (p.preg ? '، حامل' : '') + (p.jail ? '، بالسجن' : '') + (p.sick ? '، ' + g(p, 'تعبان', 'تعبانة') : '')}</p></div>`;
     T = p.dead ? '' : TABS.p.map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join(''); B = personTab(p);
+  } else if (view.n === 'go' || view.n === 'meet') { const r = GO.viewOf(view.n); if (!r) return close(); [H0, T, B] = r;
   } else if (view.n === 'map') { H0 = `<div class="t"><h2>الخريطة</h2><p>${ME() && !S.auto ? 'اضغط أي مكان وتمشي له' : 'اضغط أي مكان وتنتقل له'}</p></div>`; B = `<canvas id="mc" style="aspect-ratio:${W}/${H}"></canvas><div class="lg">${ME() ? '<span><i style="background:#0f9f90"></i>أنت</span><span><i style="background:#e0a21e"></i>بيتك</span><span><i style="background:#c93434"></i>شغلك</span><span><i style="background:#ffc648"></i>هدفك</span><span><i style="background:#e8558a"></i>شريكك</span>' : ''}</div><div class="g">${Object.keys(PL).filter(isOpen).map(k => `<button data-goto="${k}">${PL[k].n}</button>`).join('')}</div>`;
   } else if (view.n === 'help') { H0 = '<div class="t"><h2>كيف تلعب</h2></div>'.replace('تلعب', isF() ? 'تلعبين' : 'تلعب'); B = HELP.map(([t, x]) => `<h3>${Y(t)}</h3><p style="margin:0">${Y(x)}</p>`).join('') + `<h3>مستوى الصعوبة</h3><div class="chips">${['سهل', 'واقعي', 'صعب'].map((n, i) => `<button data-df="${i}" ${S.diff === i ? 'class="go"' : ''}>${n}</button>`).join('')}</div><p class="n">${['وظائف أكثر وجوع أبطأ', 'أزمات وبطالة مثل الحياة', 'منافسة قوية وفلوس أقل'][S.diff]}</p><h3>اللغة</h3>${langBtn('go')}`;
   } else if (view.n === 'life') { const p = ME(); if (!p) return close(); H0 = `<div class="t"><h2>مشوار حياتك</h2><p>${lifeTitle(p)}</p></div>`; T = ''; B = `<div class="g" style="margin-bottom:6px"><button data-arrow="1">${gOn ? 'اخفِ السهم' : 'أظهر السهم'}</button><button data-share="1">${Y('انسخ ملخص حياتي')}</button></div>` + lifeHTML(p);
@@ -338,15 +438,15 @@ function ui() {
   if (B !== lastB) { const y = $('body').dataset.id === id ? $('body').scrollTop : 0; lastB = B; $('body').dataset.id = id; put('body', B); $('body').scrollTop = y; }
 }
 const chatL = p => { if ($('cl') && view && view.p === p.id) { put('cl', p.chat.map(m => `<div class="c ${m.r}">${esc(m.x)}</div>`).join('') + (busyChat === p.id ? '<div class="c a">يفكّر…</div>' : '')); $('body').scrollTop = 0; $('cl').lastElementChild?.scrollIntoView({ block: 'nearest' }); } };
-function open(v) { if (v.n === 'people') order = null; view = v; ask = 0; follow = v.p && !P(v.p).dead ? v.p : 0; lastT = '?'; lastB = ''; if (v.at) { const s = v.at[0] === '#' ? { x: HOMES[v.at.slice(1)].x, y: baseY(HOMES[v.at.slice(1)].r, HOMES[v.at.slice(1)].x) } : spot(v.at); cam.x = s.x; cam.y = s.y + (VW < 860 ? VH * .27 / cam.z : 0); } if (v.p && cam.z < 1) cam.z = 1.15; $('body').dataset.id = ''; ui(); }
+function open(v) { if (v.n === 'people') order = null; view = v; ask = 0; follow = v.p && !P(v.p).dead ? v.p : v.n === 'meet' ? GO.pid(v.v) || S.me : 0; lastT = '?'; lastB = ''; if (v.at) { const s = v.at[0] === '#' ? { x: HOMES[v.at.slice(1)].x, y: baseY(HOMES[v.at.slice(1)].r, HOMES[v.at.slice(1)].x) } : spot(v.at); cam.x = s.x; cam.y = s.y + (VW < 860 ? VH * .27 / cam.z : 0); } if (v.p && cam.z < 1) cam.z = 1.15; $('body').dataset.id = ''; ui(); }
 function close() { view = null; follow = 0; $('sheet').hidden = true; ui(); }
 addEventListener('pointerdown', e => { down = $('sheet').contains(e.target); }, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => setTimeout(() => { down = false; }, 60), true);
 $('speed').onclick = e => { const b = e.target.closest('button'); if (b) { spd = +b.dataset.s; if (ME()) { if (spd >= 80 && !S.auto) { S.auto = 2; S.ff = 0; const p = ME(); p.act = null; toast('الوقت سريع، شخصيتك تعيش يومها لحالها لين ترجع ×1 أو ×5'); } else if (spd < 80 && S.auto === 2) { S.auto = 0; wake(ME()); camMe = true; } } ui(); } };
-$('nav').onclick = e => { const b = e.target.closest('button'); if (b) view && view.n === b.dataset.n ? close() : open({ n: b.dataset.n }); };
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) view && view.n === b.dataset.n ? close() : b.dataset.n === 'go' ? GO.menuOpen() : open({ n: b.dataset.n }); };
 $('sheet').addEventListener('input', e => { if (e.target.id === 'find') { q = e.target.value.trim(); order = null; lastB = '?'; down = false; ui(); } });
 $('sheet').addEventListener('click', e => {
-  const b = e.target.closest('button,[data-p]'); if (!b) return; down = false; const d = b.dataset;
-  if (b.id === 'x') close(); else if (d.lang) { save(true); setLang(d.lang); } else if (d.sg) { SAGA.click(d.sg); lastT = lastB = '?'; if (view && view.n === 'saga') ui(); } else if (d.tab) { tab = d.tab; lastT = '?'; ui(); } else if (d.tt) { tt = d.tt; lastT = lastB = '?'; $('body').scrollTop = 0; ui(); } else if (d.fl) { fl = d.fl; order = null; lastT = lastB = '?'; $('body').scrollTop = 0; document.activeElement?.blur(); ui(); } else if (d.mode) { mode = d.mode; try { localStorage.setItem(KEY + '-mode2', mode); } catch {} if (mode === 'none') queue = []; ui(); } else if (d.p) open({ p: +d.p }); else if (d.at) open({ at: d.at }); else if (d.mi) { const m = menu.items[+d.mi]; if (m && m.f) { close(); m.f(); hud(); } } else if (d.load) { codeOut = ''; loadVillage($('code').value); } else if (d.lf) open({ n: 'life' }); else if (d.df) { S.diff = +d.df; ui(); } else if (d.share) { const p = ME(); navigator.clipboard.writeText(TRX(`${p.name} في «قرية الحياة» سنة ${year()}: ${lifeTitle(p)}. العمر ${age(p)}، ${jobName(p)}، ${fmt(wealth(p))} ريال، ${p.kids.length} عيال، و${Object.keys(p.mis || {}).length} من ${MIS.length} أهداف.${(p.life || []).length ? '\n' + p.life.slice(-6).map(l => `• ${l[0]}: ${l[1]}`).join('\n') : ''}`)).then(() => toast('انتسخ الملخص، وجاهز للإرسال'), () => toast('ما قدرنا ننسخ')); } else if (d.arrow) { gOn = !gOn; ui(); } else if (d.goto) { const v = d.goto; close(); if (ME() && !S.auto) goThere(v); else { const s = where({ x: 0 }, v); if (s) { cam.x = s[0]; cam.y = s[1]; } } } else if (d.live) { const p = P(+d.live); become(p); close(); camMe = true; cam.z = 1.25; toast(`صرت الحين ${full(p)}`); save(true); } else if (d.auto) { S.auto = S.auto ? 0 : 1; if (!S.auto) wake(ME()); else ME().act = null; ui(); } else if (d.gov) { gov(d.gov); } else if (d.t === 'me') { S.watch = 0; close(); born(); } else if (d.w) whisper(P(view.p), d.w); else if (d.t) town(d.t);
+  const b = e.target.closest('button,[data-p],[data-web]'); if (!b) return; down = false; const d = b.dataset; if (GO.click(d)) return;
+  if (b.id === 'x') close(); else if (d.lang) { save(true); setLang(d.lang); } else if (d.sg) { SAGA.click(d.sg); lastT = lastB = '?'; if (view && view.n === 'saga') ui(); } else if (d.tab) { tab = d.tab; lastT = '?'; ui(); } else if (d.tt) { tt = d.tt; lastT = lastB = '?'; $('body').scrollTop = 0; ui(); } else if (d.fl) { fl = d.fl; order = null; lastT = lastB = '?'; $('body').scrollTop = 0; document.activeElement?.blur(); ui(); } else if (d.mode) { mode = d.mode; try { localStorage.setItem(KEY + '-mode2', mode); } catch {} if (mode === 'none') queue = []; ui(); } else if (d.p) open({ p: +d.p }); else if (d.at) open({ at: d.at }); else if (d.mi) { const m = menu.items[+d.mi]; if (m && m.f) { close(); m.f(); hud(); } } else if (d.load) { codeOut = ''; loadVillage($('code').value); } else if (d.lf) open({ n: 'life' }); else if (d.df) { S.diff = +d.df; ui(); } else if (d.share) { const p = ME(); navigator.clipboard.writeText(TRX(`${p.name} في «قرية الحياة» سنة ${year()}: ${lifeTitle(p)}. العمر ${age(p)}، ${jobName(p)}، ${fmt(wealth(p))} ريال، ${p.kids.length} عيال، و${Object.keys(p.mis || {}).length} من ${MIS.length} أهداف.${(p.life || []).length ? '\n' + p.life.slice(-6).map(l => `• ${l[0]}: ${l[1]}`).join('\n') : ''}`)).then(() => toast('انتسخ الملخص، وجاهز للإرسال'), () => toast('ما قدرنا ننسخ')); } else if (d.arrow) { gOn = !gOn; ui(); } else if (d.goto) { const v = d.goto; close(); if (ME() && !S.auto) GO.start(v); else { const s = where({ x: 0 }, v); if (s) { cam.x = s[0]; cam.y = s[1]; } } } else if (d.live) { const p = P(+d.live); become(p); close(); camMe = true; cam.z = 1.25; toast(`صرت الحين ${full(p)}`); save(true); } else if (d.auto) { S.auto = S.auto ? 0 : 1; if (!S.auto) wake(ME()); else ME().act = null; ui(); } else if (d.gov) { gov(d.gov); } else if (d.t === 'me') { S.watch = 0; close(); born(); } else if (d.w) whisper(P(view.p), d.w); else if (d.t) town(d.t);
 });
 $('sheet').addEventListener('submit', e => { e.preventDefault(); const v = $('ci').value.trim(), p = P(view.p); if (v && !busyChat) { $('ci').value = ''; talk(p, v); } });
 

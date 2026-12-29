@@ -24,7 +24,8 @@ function doAct(p, k, at, dur, x = 0) {
   const s = spot(at); if (s.inn) { p.x = s.x; p.y = s.y; p.hid = true; } p.path = null; p.act = { k, x, dur, end: 0 }; p.at = at; p.arr = true; arrive(p); p.act.end = S.t + dur; S.ff = p.act.end;
 }
 function meStep(p, dt) { meLife(p, dt);
-  if (p.path) { move(p, dt * 2.1); if (!p.path) { p.hid = false; p.y += p.inn ? 9 : 0; p.at = zone(p); if (S.then) { const f = S.then; S.then = 0; HOOK.reach(f); } } return; }
+  if (p.path && S.then) HOOK.chase(p);
+  if (p.path) { move(p, dt * (S.then ? 3.8 : 2.1)); if (!p.path) { p.hid = false; p.y += p.inn ? 9 : 0; p.at = zone(p); if (S.then) { const f = S.then; S.then = 0; HOOK.reach(f); } } return; }
   if (p.jail) { if (p.jail > S.t) { const s = spot('jail'); p.x = s.x; p.y = s.y; p.hid = true; p.at = 'jail'; p.arr = true; if (!p.act || p.act.k !== 'jail') p.act = { k: 'jail', end: p.jail }; return; } release(p); wake(p); return; }
   if (p.act && p.act.k !== 'idle' && S.t >= p.act.end) { const k = p.act.k; finish(p); wake(p); HOOK.meDone(k); return; }
   if (!p.act || p.act.k === 'idle') { p.at = zone(p); p.arr = true; p.act = { k: 'idle', end: 1e12 }; if (p.en < 3) { HOOK.meMsg('طحت من التعب، ورجّعوك لبيتك تنام'); doAct(p, 'sleep', 'h' + p.home, 420); } }
